@@ -1,5 +1,15 @@
 [
   {
+    "src": "../gallery/web/71f657276be4.webp",
+    "small": "../gallery/web/71f657276be4-small.webp",
+    "w": 436,
+    "h": 640,
+    "alt": "CattV3",
+    "caption": "CattV3",
+    "file": "CattV3.png",
+    "mark": "71f657276be4"
+  },
+  {
     "src": "../assets/images/Untitled_Artwork.jpeg",
     "small": "../assets/railway/tex/art-catt.webp",
     "w": 640,
