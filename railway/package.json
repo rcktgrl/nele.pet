@@ -1,0 +1,2 @@
+{ "name": "pillow-fort-railway", "version": "1.0.0", "private": true, "type": "module", "scripts": { "dev": "vite", "build": "sh build.sh" },
+  "dependencies": { "three": "^0.188.0" }, "devDependencies": { "vite": "^8.4.5" } }
