@@ -5,7 +5,7 @@ The main page of nele.pet: a model railway in a pillow fort (three.js). Every st
 - `npm install`, then `npm run dev` (needs nothing else, files next door are served too)
 - `npm run build` writes `../index.html` and one hashed script into `../assets/railway/`. Commit both, GitHub Pages serves them as they are. Never edit those two by hand.
 - `index.html` cards and texts · `src/land.js` board, hills, track, trees, the fort · `src/stops.js` village and stops · `src/train.js` railbus · `src/main.js` camera, riding, sound, live parts · `src/lens.js` focus blur
-- The old main page is `../flat.html` and shares its guestbook script with this one.
+- The flat main page is `../flat.html` (styles in `../styles/flat.css`, station photo `../assets/railway/station*.webp`) and shares its guestbook script with this one.
 - Handy while working: `?night=1`, `?night=0`, `#arcade` (start at a stop), `?test` (`window.__fort`)
 
 Material photos: Poly Haven, CC0. Bark: Lucy (lucy.moe). Font: Atkinson Hyperlegible (OFL).

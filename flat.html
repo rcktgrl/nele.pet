@@ -5,13 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Puppy pillow fortress</title>
   <link rel="icon" type="image/x-icon" href="./assets/icons/favicon.ico">
-  <link rel="stylesheet" href="styles/index.css">
+  <link rel="preload" href="assets/railway/f/atk700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles/flat.css">
 </head>
 <body>
-  <div class="background-canvas" aria-hidden="true"></div>
-  <div class="hero-layer" aria-hidden="true">
-    <div class="hero-layer__slider"></div>
-  </div>
   <!-- Cookie Popup -->
   <div
     id="cookie-popup"
@@ -30,12 +27,12 @@
       aria-haspopup="dialog"
       aria-controls="cookie-info-modal"
     >
-      ?
+      What cookies?
     </button>
     <p id="cookie-popup-title"><strong>I like cookies :3 (we use one to remember your choice!)</strong></p>
     <div class="cookie-popup__actions">
-      <button id="cookie-no">no (leave page)</button>
       <button id="cookie-yes">yes I do</button>
+      <button id="cookie-no">no (leave page)</button>
     </div>
   </div>
 
@@ -80,141 +77,138 @@
     </div>
   </div>
 
-  <!-- Side Buttons -->
-  <div id="right-side-buttons">
-    <a id="blog-link" class="side-button side-button--right" href="./pages/blog.html">
-      <span class="vertical-text vertical-text--bottom-to-top">
-        <span class="vertical-text__inner">📓 Blog</span>
-      </span>
-    </a>
-    <a id="story-link" class="side-button side-button--right" href="./pages/story.html">
-      <span class="vertical-text vertical-text--bottom-to-top">
-        <span class="vertical-text__inner">📖 Story</span>
-      </span>
-    </a>
-    <a id="game-link" class="side-button side-button--right" href="./games/index.html">
-      <span class="vertical-text vertical-text--bottom-to-top">
-        <span class="vertical-text__inner">🕹️ Arcade</span>
-      </span>
-    </a>
-    <a id="gallery-link" class="side-button side-button--right" href="./pages/gallery.html">
-      <span class="vertical-text vertical-text--bottom-to-top">
-        <span class="vertical-text__inner">🎨 Gallery</span>
-      </span>
-    </a>
-  </div>
-  <div id="paw-open" class="side-button side-button--left">
-    <span class="vertical-text vertical-text--top-to-bottom">
-      <span class="vertical-text__inner">🐾 Pawprints</span>
-    </span>
-  </div>
+  <header class="top">
+    <nav aria-label="Pages">
+      <a id="blog-link" href="./pages/blog.html"><span>Blog</span></a>
+      <a id="story-link" href="./pages/story.html"><span>Story</span></a>
+      <a id="game-link" href="./games/index.html"><span>Arcade</span></a>
+      <a id="gallery-link" href="./pages/gallery.html"><span>Gallery</span></a>
+      <button type="button" id="paw-open" aria-controls="paw-panel">Pawprints</button>
+    </nav>
+  </header>
+
   <!-- Paw Print Panel -->
-  <div id="paw-panel">
-    <button id="paw-close">❌ Close</button>
-    <h2>🐾 Leave a Paw Print</h2>
-    <input id="paw-name" maxlength="50" placeholder="Your name (required)" />
-    <textarea id="paw-input" maxlength="100" placeholder="Say something cute (max 100 chars)"></textarea>
-    <button id="paw-submit">Submit</button>
-    <div id="paw-feedback"></div>
+  <aside id="paw-panel" aria-label="Paw prints">
+    <button type="button" id="paw-close">Close</button>
+    <h2>Leave a Paw Print</h2>
+    <label for="paw-name">Your name</label>
+    <input id="paw-name" maxlength="50" autocomplete="nickname" />
+    <label for="paw-input">Say something cute (max 100 chars)</label>
+    <textarea id="paw-input" maxlength="100"></textarea>
+    <button type="button" id="paw-submit" class="link-button">Submit</button>
+    <div id="paw-feedback" role="status"></div>
     <h3>Recent Paw Prints</h3>
     <div id="paw-prints"></div>
-  </div>
+  </aside>
 
   <!-- Bark Sound -->
   <audio id="bark-sound" preload="auto">
     <source src="./assets/audio/Lucy.aac" type="audio/aac">
   </audio>
 
-  <!-- Main Content -->
-  <div class="container">
-    <h1>Puppy pillow fortress</h1>
-    <a class="link-button" href="./index.html">🚂 Take the train</a>
-
-    <div id="server-status" class="server-status">
-      <button
-        type="button"
-        id="ksp-status-btn"
-        class="server-status__item ksp-status-btn"
-        aria-haspopup="dialog"
-        aria-controls="ksp-modal"
-        title="Click to download mods for our KSP server"
-      >
-        <span class="status-dot" id="dot-ksp"></span> KSP
-      </button>
-      <span class="server-status__item">
-        <span class="status-dot" id="dot-matrix"></span> Matrix
-      </span>
-      <span class="server-status__item">
-        <span class="status-dot" id="dot-beammp"></span> BeamMP
-      </span>
-    </div>
-
-    <div class="textbox">
-      <h2>About Me</h2>
-      <p>Hello! We are the RCKT_GRL System: Pumpkin (She/it/pup), Nyx (She/her), Catt (She/her), Nyky (She/it), Samantha (She/they) .<br>
-        We hail from the ancient past of the 22nd day from the Second Month in the year 1998 | I do a lot of lewd things, so minors do not Interact |
-        I am a committed anti-fascist and Communist | I'm trans and on Estrogen since 04.02.2025🏳️‍⚧️ |
-        I am considering myself as Sapphic/bi though I definitely prefer Women | I am poly and currently have 3 Girlfriends and 2 Boyfriends |
-        ΘΔ I'm a Therian (Dog) 🐶 |
-        💜 Purple is my favourite colour | 🚀 Rockets are pretty cool I guess |
-        🔌🚗 Electric car enthusiast, currently have a Tesla Model Y (fuck Elon) and a 95’ Mazda Miata |
-        🚂 Train enthusiast | fuck elon musk | be yourself especially if it's weird
-      </p>
-    </div>
-
-    <div class="textbox">
-      <h2>Links</h2>
-      <a class="link-button" href="https://discord.gg/Jhj2znHaEB" target="_blank">Discord Server</a>
-      <a class="link-button" href="https://bsky.app/profile/nele.pet" target="_blank">Bluesky</a>
-      <a class="link-button" href="https://www.tumblr.com/nele-likes-stuff" target="_blank">Tumblr</a>
-      <a class="link-button" href="https://www.reddit.com/user/CapFuture_/" target="_blank">Reddit</a>
-      <a class="link-button" href="https://steamcommunity.com/id/RCKT_GRL/" target="_blank">Steam</a>
-    </div>
-
-    <div class="textbox">
-      <h2>Playlist Vibes</h2>
-      <iframe style="border-radius:12px"
-        src="https://open.spotify.com/embed/playlist/2wjQcW9o0hHiWqchz5XuzF?utm_source=generator&theme=0"
-        width="100%" height="352" frameBorder="0" allowfullscreen=""
-        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-        loading="lazy">
-      </iframe>
-    </div>
-
-    <div class="textbox">
-      <h2>🌙 Snuggle Squad Gallery</h2>
-      <p>Peek at the cozy OCs keeping our pillow fort canvas dreamy and bright.</p>
-      <div class="ocs-gallery" data-gallery-slider>
-        <button class="ocs-gallery__nav" type="button" data-gallery-prev aria-label="View previous artwork">◀</button>
-        <figure class="ocs-gallery__figure">
-          <img class="ocs-gallery__image" data-gallery-image alt="" />
-          <figcaption class="ocs-gallery__caption" data-gallery-caption></figcaption>
-        </figure>
-        <button class="ocs-gallery__nav" type="button" data-gallery-next aria-label="View next artwork">▶</button>
+  <main>
+    <section class="hero">
+      <div class="hero__words">
+        <h1>Puppy pillow fortress</h1>
+        <p class="hello">Hello! We are the RCKT_GRL System:</p>
+        <ul class="us">
+          <li><b>Pumpkin</b> She/it/pup</li>
+          <li><b>Nyx</b> She/her</li>
+          <li><b>Catt</b> She/her</li>
+          <li><b>Nyky</b> She/it</li>
+          <li><b>Samantha</b> She/they</li>
+        </ul>
       </div>
-      <a class="link-button" href="./pages/gallery.html">Open full gallery</a>
-    </div>
+      <div class="ocs-gallery" data-gallery-slider>
+        <figure>
+          <div class="mat"><img data-gallery-image alt="" /></div>
+          <figcaption data-gallery-caption></figcaption>
+        </figure>
+        <div class="turn">
+          <button type="button" data-gallery-prev aria-label="View previous artwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
+          <button type="button" data-gallery-next aria-label="View next artwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
+          <a class="link-button" href="./pages/gallery.html">Open full gallery</a>
+        </div>
+      </div>
+    </section>
 
-    <div class="textbox">
-      <h2>🔊 Bark Test </br> (credit to <a href="https://lucy.moe">Lucy</a> for the cute sound)</h2>
-      <button id="bark-test">Test Bark</button>
-      <div id="volume-wrapper">
-        <div id="volume-icon">🔊</div>
-        <input type="range" id="volume-control" min="0" max="100" step="1">
+    <section class="about">
+      <h2>About Me</h2>
+      <ul>
+        <li>We hail from the ancient past of the 22nd day from the Second Month in the year 1998</li>
+        <li>I do a lot of lewd things, so minors do not Interact</li>
+        <li>I am a committed anti-fascist and Communist</li>
+        <li>I'm trans and on Estrogen since 04.02.2025🏳️‍⚧️</li>
+        <li>I am considering myself as Sapphic/bi though I definitely prefer Women</li>
+        <li>I am poly and currently have 3 Girlfriends and 2 Boyfriends</li>
+        <li>ΘΔ I'm a Therian (Dog) 🐶</li>
+        <li>💜 Purple is my favourite colour</li>
+        <li>🚀 Rockets are pretty cool I guess</li>
+        <li>🔌🚗 Electric car enthusiast, currently have a Tesla Model Y (fuck Elon) and a 95’ Mazda Miata</li>
+        <li>🚂 Train enthusiast</li>
+        <li>fuck elon musk</li>
+        <li>be yourself especially if it's weird</li>
+      </ul>
+    </section>
+
+    <section class="train">
+      <picture>
+        <source media="(max-width: 700px)" srcset="assets/railway/station-small.webp" width="900" height="820">
+        <img src="assets/railway/station.webp" width="1920" height="820" loading="lazy" alt="A model railway: a purple railbus waits at a brick station called Puppy pillow fortress, with giant pillows on its roof">
+      </picture>
+      <a class="link-button" href="./index.html">Take the train</a>
+    </section>
+
+    <section class="pair">
+      <div>
+        <h2>Links</h2>
+        <ul class="links">
+          <li><a class="link-button" href="https://discord.gg/Jhj2znHaEB" target="_blank" rel="noopener">Discord Server</a></li>
+          <li><a class="link-button" href="https://bsky.app/profile/nele.pet" target="_blank" rel="noopener">Bluesky</a></li>
+          <li><a class="link-button" href="https://www.tumblr.com/nele-likes-stuff" target="_blank" rel="noopener">Tumblr</a></li>
+          <li><a class="link-button" href="https://www.reddit.com/user/CapFuture_/" target="_blank" rel="noopener">Reddit</a></li>
+          <li><a class="link-button" href="https://steamcommunity.com/id/RCKT_GRL/" target="_blank" rel="noopener">Steam</a></li>
+        </ul>
+        <h2>Servers</h2>
+        <div id="server-status" class="server-status">
+          <div><span class="status-dot" id="dot-ksp"></span> KSP
+            <button type="button" id="ksp-status-btn" aria-haspopup="dialog" aria-controls="ksp-modal">Get the mods</button></div>
+          <div><span class="status-dot" id="dot-matrix"></span> Matrix</div>
+          <div><span class="status-dot" id="dot-beammp"></span> BeamMP</div>
+        </div>
+      </div>
+      <div>
+        <h2>Playlist Vibes</h2>
+        <iframe title="Our Spotify playlist"
+          src="https://open.spotify.com/embed/playlist/2wjQcW9o0hHiWqchz5XuzF?utm_source=generator&theme=0"
+          width="100%" height="420" frameborder="0" allowfullscreen
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy">
+        </iframe>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="bark">
+      <h2>Bark Test</h2>
+      <p>Credit to <a href="https://lucy.moe">Lucy</a> for the cute sound</p>
+      <div class="bark__row">
+        <button type="button" id="bark-test" class="link-button">Test Bark</button>
+        <div id="volume-icon" aria-hidden="true">🔊</div>
+        <input type="range" id="volume-control" min="0" max="100" step="1" aria-labelledby="volume-label">
         <div id="volume-label">Volume: Bark</div>
       </div>
     </div>
-
     <button
       type="button"
       id="cookie-bear-button"
-      class="bear-cookie-button"
       title="Removes: cookieConsent (our remember-me cookie). Spotify & Cloudflare cookies stay snuggled on their own sites."
-      aria-label="Ask the bear to remove the cookies we can"
     >
-      <img src="https://placebear.com/600/300" alt="A cute bear ready to tidy up cookies" />
+      <img src="https://placebear.com/600/300" alt="" width="600" height="300" loading="lazy" />
+      Ask the bear to remove our cookie
     </button>
-  </div>
+  </footer>
 
   <!-- JavaScript -->
   <script type="module" src="scripts/index.js"></script>
