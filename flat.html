@@ -85,6 +85,11 @@
       <a id="gallery-link" href="./pages/gallery.html"><span>Gallery</span></a>
       <button type="button" id="paw-open" aria-controls="paw-panel">Pawprints</button>
     </nav>
+    <ul id="server-status" class="server-status" aria-label="Our servers">
+      <li><span class="status-dot" id="dot-ksp"></span><b>KSP</b> <span class="state"></span></li>
+      <li><span class="status-dot" id="dot-matrix"></span><b>Matrix</b> <span class="state"></span></li>
+      <li><span class="status-dot" id="dot-beammp"></span><b>BeamMP</b> <span class="state"></span></li>
+    </ul>
   </header>
 
   <!-- Paw Print Panel -->
@@ -168,14 +173,8 @@
           <li><a class="link-button" href="https://www.tumblr.com/nele-likes-stuff" target="_blank" rel="noopener">Tumblr</a></li>
           <li><a class="link-button" href="https://www.reddit.com/user/CapFuture_/" target="_blank" rel="noopener">Reddit</a></li>
           <li><a class="link-button" href="https://steamcommunity.com/id/RCKT_GRL/" target="_blank" rel="noopener">Steam</a></li>
+          <li><button type="button" id="ksp-status-btn" class="link-button" aria-haspopup="dialog" aria-controls="ksp-modal">KSP server mods</button></li>
         </ul>
-        <h2>Servers</h2>
-        <div id="server-status" class="server-status">
-          <div><span class="status-dot" id="dot-ksp"></span> KSP
-            <button type="button" id="ksp-status-btn" aria-haspopup="dialog" aria-controls="ksp-modal">Get the mods</button></div>
-          <div><span class="status-dot" id="dot-matrix"></span> Matrix</div>
-          <div><span class="status-dot" id="dot-beammp"></span> BeamMP</div>
-        </div>
       </div>
       <div>
         <h2>Playlist Vibes</h2>
