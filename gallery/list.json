@@ -1,5 +1,15 @@
 [
   {
+    "src": "../gallery/web/68aa9b67aabc.webp",
+    "small": "../gallery/web/68aa9b67aabc-small.webp",
+    "w": 480,
+    "h": 640,
+    "alt": "Sam",
+    "caption": "Sam",
+    "file": "Sam.png",
+    "mark": "68aa9b67aabc"
+  },
+  {
     "src": "../gallery/web/3dc4a4ce5523.webp",
     "small": "../gallery/web/3dc4a4ce5523-small.webp",
     "w": 640,
