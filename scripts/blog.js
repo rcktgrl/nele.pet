@@ -50,7 +50,8 @@ if (blogPostsContainer) {
         : '';
 
       entry.innerHTML = `
-        <p><strong>${post.date}:</strong> ${post.content}</p>
+        <h2>${post.date}</h2>
+        <p>${post.content}</p>
         ${linkHTML}
       `;
 

@@ -1,0 +1,96 @@
+/* Blog, Story, Gallery, Arcade and Pic, on top of base.css. */
+
+.intro { padding: clamp(28px, 4vw, 60px) var(--side) clamp(40px, 5vw, 72px); background: var(--plum); }
+.intro p { margin-top: 20px; max-width: 34em; font-size: 22px; line-height: 1.45; text-wrap: pretty; }
+.end { padding: 36px var(--side); background: var(--plum); }
+a { color: var(--pink); }
+
+/* ---- blog ---- */
+.posts { padding: clamp(20px, 3vw, 44px) var(--side) clamp(52px, 7vw, 104px); }
+.posts > div { display: grid; grid-template-columns: 11em minmax(0, 40em); gap: 4px clamp(20px, 4vw, 60px); padding: 30px 0; }
+.posts > div + div { border-top: 1px solid #43306b; }
+.posts h2 { grid-row: 1 / span 3; font-size: 18px; line-height: 1.55; letter-spacing: 0; color: var(--lilac); }
+.posts p { grid-column: 2; font-size: 20px; overflow-wrap: anywhere; }
+.posts > .empty-state { padding: 30px 0; }
+
+/* ---- story ---- */
+.sheet { padding: clamp(44px, 6vw, 88px) var(--side); background: var(--lilac); color: var(--ink); }
+.sheet section { max-width: 36em; margin: auto; font-size: 20px; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-line; }
+.sheet section p + p { margin-top: 1em; }
+.sheet .link-button { display: block; width: max-content; max-width: 100%; margin: 24px auto 0; background: var(--plum); color: #fff; }
+
+/* ---- gallery ---- */
+.wall { display: flex; flex-wrap: wrap; gap: 28px 20px; padding: clamp(28px, 4vw, 60px) var(--side) clamp(52px, 7vw, 104px); }
+.wall::after { content: ""; flex: 9 1 0; }
+.gallery-grid__item { align-self: flex-start; flex: var(--shape) 1 calc(var(--shape) * 300px); max-width: calc(var(--shape) * 520px); padding: 0; border: 0; background: none; text-align: left; }
+.gallery-grid__item img { width: 100%; aspect-ratio: var(--shape); object-fit: cover; border-radius: 14px; background: #cbb2ea; }
+.gallery-grid__item:hover img { outline: 4px solid var(--pink); }
+.gallery-grid__label { display: block; margin-top: 10px; line-height: 1.4; }
+
+.lightbox { position: fixed; z-index: 40; inset: 0; display: none; grid-template-rows: minmax(0, 1fr) auto; background: #12072a; }
+.lightbox.open { display: grid; }
+.lightbox img { width: 100%; height: 100%; padding: 20px 20px 0; object-fit: contain; }
+.lightbox__bar { display: flex; align-items: center; gap: 8px; padding: 16px 20px max(16px, env(safe-area-inset-bottom)); }
+.lightbox__bar p { flex: 1; line-height: 1.35; }
+.arrow { flex: none; width: 48px; height: 48px; padding: 12px; border: 0; border-radius: 8px; background: var(--violet); }
+.arrow:hover { background: var(--pink); color: var(--ink); }
+.arrow svg { display: block; width: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- arcade ---- */
+[hidden] { display: none !important; }
+.arcade .top { position: relative; z-index: 50; padding-bottom: 14px; } /* stays usable above the login window */
+.user-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; }
+.user-pill { font-weight: 700; overflow-wrap: anywhere; }
+.games { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(40px, 4vw, 60px) clamp(20px, 2.4vw, 36px); padding: clamp(28px, 4vw, 60px) var(--side) clamp(52px, 7vw, 104px); }
+.game { grid-column: span 2; display: flex; flex-direction: column; align-items: flex-start; }
+.game--mesa { order: -1; grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 0 clamp(20px, 3vw, 48px); align-content: center; }
+.game--mesa .game__pic { grid-row: 1 / span 5; margin: 0; }
+.game.game--mesa h2 { align-self: end; font-size: clamp(32px, 3.6vw, 52px); }
+.game--mesa .link-button { align-self: start; justify-self: start; }
+.game__pic { display: block; width: 100%; margin-bottom: 18px; border-radius: 14px; overflow: hidden; }
+.game__pic img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.game:hover .game__pic { outline: 4px solid var(--pink); }
+.game h2 { font-size: 28px; line-height: 1.15; }
+.game h2 em { font-size: .6em; font-style: normal; font-weight: 400; letter-spacing: 0; color: var(--lilac); }
+.game p { margin: 10px 0 18px; line-height: 1.5; text-wrap: pretty; }
+.game .link-button { margin-top: auto; }
+
+.auth-overlay { position: fixed; z-index: 40; inset: 0; display: grid; place-items: center; padding: 80px 16px 16px; overflow: auto; background: rgba(18, 7, 40, .82); }
+.auth-card { width: min(460px, 100%); padding: 28px; border-radius: 14px; background: var(--mist); color: var(--ink); color-scheme: light; }
+.auth-card h2 { font-size: 32px; }
+.auth-card p { margin-top: 12px; }
+.auth-card label { display: block; margin-top: 16px; font-weight: 700; }
+.auth-card input { display: block; width: 100%; margin-top: 4px; padding: 11px 12px; border: 2px solid #9a78cc; border-radius: 8px; background: #fff; font-weight: 400; }
+.auth-card button { padding: 13px 20px; border: 0; border-radius: 8px; background: var(--lilac); color: var(--ink); font-weight: 700; line-height: 1.2; }
+.auth-card button:hover { background: #c9adf0; }
+.auth-actions { display: flex; gap: 8px; margin-top: 20px; }
+.auth-actions-stack, .account-options { display: grid; gap: 8px; margin-top: 20px; }
+.auth-card :is(#auth-submit, #account-action-submit, [data-auth-mode="login"]) { background: var(--plum); color: #fff; }
+.auth-card :is(#auth-submit, #account-action-submit, [data-auth-mode="login"]):hover { background: var(--violet); }
+#account-action-form { margin-top: 20px; }
+#account-action-submit { margin-top: 10px; }
+.auth-card .plain { margin-top: 12px; padding: 4px 0; background: none; color: var(--plum); text-decoration: underline; text-underline-offset: 4px; }
+.auth-card .auth-note { font-size: 16px; line-height: 1.45; }
+#auth-feedback:empty, #account-feedback:empty { display: none; }
+#auth-feedback, #account-feedback { font-weight: 700; }
+
+/* ---- pic ---- */
+.pic { display: grid; place-items: center; min-height: 100vh; padding: 24px; background: var(--plum); }
+.pic img { border-radius: 14px; max-width: min(100%, 760px); }
+
+@media (max-width: 1000px) { .game { grid-column: span 3; } }
+@media (max-width: 760px) {
+  .posts > div { grid-template-columns: minmax(0, 1fr); padding: 24px 0; }
+  .posts p { grid-column: 1; font-size: 18px; }
+  .posts h2 { grid-row: auto; }
+  .intro p { font-size: 19px; }
+  .sheet section { font-size: 19px; }
+  .games { grid-template-columns: minmax(0, 1fr); }
+  .game, .game--mesa { grid-column: 1; display: flex; }
+  .game--mesa .game__pic { margin-bottom: 18px; }
+  .game.game--mesa h2 { align-self: start; font-size: 32px; }
+  .gallery-grid__item { flex-basis: 100%; max-width: none; }
+  .lightbox__bar { flex-wrap: wrap; }
+  .lightbox__bar p { flex: 1 0 100%; }
+  .lightbox__bar .link-button { margin-left: auto; }
+}
