@@ -14,8 +14,8 @@ import { initAudioControls }    from './audio-controls.js';
 import { initCookieConsent }    from './cookie-consent.js';
 import { initHeroSlider }       from './hero-slider.js';
 import { initPawprints }        from './pawprints.js';
-import { initOcsGallerySlider } from './ocs-gallery-slider.js';
-import { galleryArtworks }      from './gallery-data.js';
+import { initOcsGallerySlider } from './ocs-gallery-slider.js?v=3';
+import { galleryArtworks }      from './gallery-data.js?v=3';
 import { initServerStatus }     from './server-status.js';
 
 // ---------------------------------------------------------------------------

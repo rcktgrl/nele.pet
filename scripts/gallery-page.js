@@ -9,7 +9,7 @@
  * creating a subtle atmospheric effect.
  */
 
-import { galleryArtworks } from './gallery-data.js';
+import { galleryArtworks } from './gallery-data.js?v=3';
 
 // ---------------------------------------------------------------------------
 // DOM references

@@ -9,7 +9,7 @@
  * surfaces (homepage slider and full gallery page) always share the same data.
  */
 
-import { galleryArtworks } from './gallery-data.js';
+import { galleryArtworks } from './gallery-data.js?v=3';
 
 // ---------------------------------------------------------------------------
 // Helpers
