@@ -5,38 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OC Gallery</title>
   <link rel="icon" type="image/x-icon" href="../assets/icons/favicon.ico">
-  <link rel="stylesheet" href="../styles/index.css">
-  <link rel="stylesheet" href="../styles/gallery.css">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/pages.css">
 </head>
 <body>
-  <div class="background-canvas" aria-hidden="true"></div>
-  <div class="container container--gallery-page">
-    <h1>The OC Gallery</h1>
-    <p>Browse the full collection of our comissioned OC art in one place.</p>
-    <div class="gallery-actions">
-      <a class="link-button" href="../index.html#gallery">⬅ Back to home</a>
+  <header class="top">
+    <nav aria-label="Pages">
+      <a href="../index.html#gallery">Home</a>
+      <a href="../pages/blog.html">Blog</a>
+      <a href="../pages/story.html">Story</a>
+      <a href="../games/index.html">Arcade</a>
+      <a href="../pages/gallery.html" aria-current="page">Gallery</a>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>The OC Gallery</h1>
+      <p>Browse the full collection of our commissioned OC art in one place.</p>
     </div>
-    <div id="gallery-grid" class="gallery-grid" aria-live="polite"></div>
-  </div>
+    <div id="gallery-grid" class="wall" aria-live="polite"></div>
+  </main>
 
   <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Artwork preview">
-    <div class="lightbox__card">
-      <div class="lightbox__header">
-        <button id="lightbox-close" type="button">Close</button>
-      </div>
-      <div class="lightbox__body">
-        <button id="lightbox-prev" class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Previous artwork">
-          ◀
-        </button>
-        <img id="lightbox-image" alt="" />
-        <button id="lightbox-next" class="lightbox__nav lightbox__nav--next" type="button" aria-label="Next artwork">
-          ▶
-        </button>
-      </div>
-      <p id="lightbox-caption" class="lightbox__caption"></p>
+    <img id="lightbox-image" alt="" />
+    <div class="lightbox__bar">
+      <p id="lightbox-caption"></p>
+      <button id="lightbox-prev" class="arrow" type="button" aria-label="Previous artwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
+      <button id="lightbox-next" class="arrow" type="button" aria-label="Next artwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
+      <button id="lightbox-close" class="link-button" type="button">Close</button>
     </div>
   </div>
 
-  <script type="module" src="../scripts/gallery-page.js"></script>
+  <script type="module" src="../scripts/gallery-page.js?v=2"></script>
 </body>
 </html>

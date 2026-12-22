@@ -1,69 +1,4 @@
-/* The flat main page. Same lettering and colours as the railway (railway/index.html). */
-@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url(../assets/railway/f/atk400.woff2) format("woff2"); }
-@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url(../assets/railway/f/atk700.woff2) format("woff2"); }
-
-:root {
-  --night: #1d0f38;
-  --plum: #4b1f8f;
-  --violet: #6b35c4;
-  --lilac: #dcc8f8;
-  --mist: #f3ecfc;
-  --pink: #ff9bd0;
-  --ink: #24123f;
-  --side: max(20px, min(6vw, 50vw - 640px));
-  color-scheme: dark;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-
-html { background: var(--night); scroll-behavior: smooth; }
-
-body {
-  margin: 0;
-  color: #fff;
-  font: 400 18px/1.55 "Atkinson Hyperlegible", system-ui, sans-serif;
-}
-
-h1, h2, h3, p, ul, figure { margin: 0; padding: 0; }
-ul { list-style: none; }
-img { display: block; max-width: 100%; height: auto; }
-h1, h2 { line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
-h1 { font-size: clamp(50px, 7.4vw, 112px); }
-h2 { font-size: clamp(32px, 3.6vw, 52px); }
-button, input, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; }
-
-:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
-
-.link-button {
-  display: inline-block;
-  padding: 13px 22px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--mist);
-  color: var(--plum);
-  font-weight: 700;
-  line-height: 1.2;
-  text-decoration: none;
-  transition: background .15s;
-}
-.link-button:hover { background: var(--pink); color: var(--ink); }
-
-/* ---- top ---- */
-.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; background: var(--plum); padding: 14px var(--side) 0; }
-.top nav { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -14px; }
-.top a, .top button {
-  display: block !important; /* pawprints.js hides the button while the panel is open */
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: #fff;
-  font-weight: 700;
-  line-height: 1.3;
-  text-decoration: none;
-}
-.top a:hover, .top button:hover { background: var(--violet); }
+/* The flat main page (flat.html), on top of base.css. */
 
 /* server lights: grey while asking, then green or red, always with the word */
 .server-status { display: flex; gap: 8px; }
@@ -212,13 +147,9 @@ body.blur > :is(header, main, footer, #paw-panel) { filter: blur(5px); pointer-e
   .us { font-size: 19px; }
 }
 @media (max-width: 700px) {
-  body { font-size: 17px; }
-  .top nav { margin: 0 -7px; gap: 0; flex-wrap: nowrap; justify-content: space-between; }
-  .top a, .top button { padding: 10px 7px; font-size: clamp(14px, 4.2vw, 17px); }
   .about ul { columns: 1; }
   .about li { font-size: 18px; padding-bottom: 13px; }
   .train .link-button { position: static; display: block; margin: 20px 20px 0; text-align: center; }
-  .top nav { flex: 1 0 100%; }
   .server-status { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .server-status li { padding: 9px 4px 10px; text-align: center; font-size: clamp(14px, 4.2vw, 17px); }
   .status-dot { width: 14px; height: 14px; margin-right: 6px; }
@@ -227,6 +158,5 @@ body.blur > :is(header, main, footer, #paw-panel) { filter: blur(5px); pointer-e
   #volume-control { flex: 1 1 120px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  #paw-panel, .link-button { transition: none; }
+  #paw-panel { transition: none; }
 }

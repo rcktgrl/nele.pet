@@ -89,6 +89,7 @@ function openLightbox(artwork, index) {
   lightboxCaption.textContent = artwork.caption;
 
   lightbox?.classList.add('open');
+  lightboxClose?.focus();
   setBackgroundForArtwork(artwork);
 }
 
@@ -138,10 +139,15 @@ function renderGrid() {
     const tile     = document.createElement('button');
     tile.className = 'gallery-grid__item';
     tile.type      = 'button';
+    // Every picture keeps its own shape; the row shares out the width.
+    tile.style.setProperty('--shape', artwork.w && artwork.h ? artwork.w / artwork.h : 1.33);
     tile.setAttribute('aria-label', `Open ${artwork.caption}`);
 
     // Lazy-load the thumbnails so the page does not request every image upfront.
     const thumb     = document.createElement('img');
+    // The small copy is enough for ordinary screens; sharper ones fetch the original.
+    thumb.sizes     = '640px';
+    thumb.srcset    = artwork.small ? `${encodeURI(artwork.small)} 640w, ${encodeURI(artwork.src)} 1600w` : '';
     thumb.src       = artwork.src;
     thumb.alt       = artwork.alt;
     thumb.loading   = 'lazy';

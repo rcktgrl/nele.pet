@@ -30,7 +30,7 @@ export const roads = [];
 export function height(x, z) {
   let h = wild(x, z); for (const [a, b, r, y] of flats) h = lerp(y, h, smooth(Math.hypot(x - a, z - b), r, r + 9));
   for (const l of roads) { let d = 9, q = null; for (const p of l.pts) { const e = Math.hypot(p.x - x, p.z - z); if (e < d) { d = e; q = p; } } if (q) h = lerp(q.y - .32, h, smooth(d, l.w / 2 + 1.1, 9)); }
-  const q = near(x, z); if (q.d < 16 && inTunnel(q.s)) { const into = Math.min(...tunnel.map((m) => { const e = Math.abs(q.s - m) % LEN; return Math.min(e, LEN - e); })); h = Math.min(h, lerp(RAIL + 5.6 + into * 1.5, 60, smooth(q.d, 9, 16))); h = Math.max(h, lerp(RAIL + 5.6, h, smooth(q.d, 4.5, 10))); } if (q.d < 24 && !inTunnel(q.s) && !inside(q.s, bridge)) h = lerp(RAIL - .75, h, smooth(q.d, 3.3, 9 + Math.max(0, h) * .5)); return h;
+  const q = near(x, z); if (q.d < 16 && inTunnel(q.s)) { const into = Math.min(...tunnel.map((m) => { const e = Math.abs(q.s - m) % LEN; return Math.min(e, LEN - e); })); h = Math.min(h, lerp(RAIL + 5.6 + into * 1.5, 60, smooth(q.d, 9, 16))); h = Math.max(h, lerp(RAIL + 5.6, h, smooth(q.d, 4.5, 10))); } if (q.d < 24 && !inTunnel(q.s)) { const bed = lerp(RAIL - .75, h, smooth(q.d, 3.3, 9 + Math.max(0, h) * .5)); h = inside(q.s, bridge) ? Math.min(h, bed) : bed; } return h; // under the bridge the land may drop away, but never rise above the rails
 }
 
 const soft = (x, z) => { const X = Math.floor(x), Z = Math.floor(z), u = x - X, v = z - Z; return lerp(lerp(grid(X, Z), grid(X + 1, Z), u), lerp(grid(X, Z + 1), grid(X + 1, Z + 1), u), v); };

@@ -5,51 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Puppy pillow fortress – Story</title>
   <link rel="icon" type="image/x-icon" href="../assets/icons/favicon.ico">
-  <link rel="stylesheet" href="../styles/story.css">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/pages.css">
 </head>
 <body>
-  <div class="background-canvas" aria-hidden="true"></div>
-  <header class="page-header">
-    <div class="page-header__inner">
-      <a class="link-button" href="../index.html#story">⬅️ Back Home</a>
-    </div>
+  <header class="top">
+    <nav aria-label="Pages">
+      <a href="../index.html#story">Home</a>
+      <a href="../pages/blog.html">Blog</a>
+      <a href="../pages/story.html" aria-current="page">Story</a>
+      <a href="../games/index.html">Arcade</a>
+      <a href="../pages/gallery.html">Gallery</a>
+    </nav>
   </header>
   <main>
-    <div class="container">
+    <div class="intro">
       <h1>Story Time</h1>
       <p>Grab a blanket, get comfy, and enjoy the latest adventure from the Puppy Pillow Fortress!</p>
-      <div class="story-sections">
-        <div id="story-links" class="story-links" hidden>
-          <a
-            class="link-button"
-            href="https://docs.google.com/document/d/13_zTWp_cWnmwHUGpvco56Cj-GCbmQKmFdurH-WKjAs8/view"
-            target="_blank"
-            rel="noopener"
-          >
-            Open the story in Google Docs
-          </a>
-        </div>
-        <section id="story-content" class="story-content" aria-live="polite">
-          <p>Gathering the story magic…</p>
-        </section>
-      </div>
-      <noscript>
-        <div class="story-links">
-          <a
-            class="link-button"
-            href="https://docs.google.com/document/d/13_zTWp_cWnmwHUGpvco56Cj-GCbmQKmFdurH-WKjAs8/view"
-            target="_blank"
-            rel="noopener"
-          >
-            Open the story in Google Docs
-          </a>
-        </div>
-      </noscript>
+    </div>
+    <div class="sheet">
+      <section id="story-content" aria-live="polite">
+        <p>Gathering the story magic…</p>
+      </section>
+      <div id="story-links" hidden><a class="link-button" href="https://docs.google.com/document/d/13_zTWp_cWnmwHUGpvco56Cj-GCbmQKmFdurH-WKjAs8/view" target="_blank" rel="noopener">Open the story in Google Docs</a></div>
+      <noscript><a class="link-button" href="https://docs.google.com/document/d/13_zTWp_cWnmwHUGpvco56Cj-GCbmQKmFdurH-WKjAs8/view" target="_blank" rel="noopener">Open the story in Google Docs</a></noscript>
     </div>
   </main>
-  <footer>
-    Thanks for reading &amp; give your pup an extra treat for us! 🍪
-  </footer>
+  <footer class="end">Thanks for reading &amp; give your pup an extra treat for us! 🍪</footer>
 
   <script type="module" src="../scripts/story.js"></script>
 </body>

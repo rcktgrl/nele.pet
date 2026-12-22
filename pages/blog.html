@@ -5,28 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Puppy pillow fortress – Blog</title>
   <link rel="icon" type="image/x-icon" href="../assets/icons/favicon.ico">
-  <link rel="stylesheet" href="../styles/blog.css">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/pages.css">
 </head>
 <body>
-  <div class="background-canvas" aria-hidden="true"></div>
-  <header class="page-header">
-    <div class="page-header__inner">
-      <a class="link-button" href="../index.html#blog">⬅️ Back Home</a>
-    </div>
+  <header class="top">
+    <nav aria-label="Pages">
+      <a href="../index.html#blog">Home</a>
+      <a href="../pages/blog.html" aria-current="page">Blog</a>
+      <a href="../pages/story.html">Story</a>
+      <a href="../games/index.html">Arcade</a>
+      <a href="../pages/gallery.html">Gallery</a>
+    </nav>
   </header>
   <main>
-    <div class="container">
-      <h1>📓 Blog Pupdates</h1>
+    <div class="intro">
+      <h1>Blog Pupdates</h1>
       <p>All the cozy ramblings, collected in one snuggly spot.</p>
-      <div id="blog-posts" aria-live="polite">
-        <p class="empty-state">Loading posts…</p>
-      </div>
+    </div>
+    <div id="blog-posts" class="posts" aria-live="polite">
+      <p class="empty-state">Loading posts…</p>
     </div>
   </main>
-  <footer>
-    Powered by puppy cuddles &amp; stardust ✨
-  </footer>
+  <footer class="end">Powered by puppy cuddles &amp; stardust ✨</footer>
 
-  <script type="module" src="../scripts/blog.js"></script>
+  <script type="module" src="../scripts/blog.js?v=2"></script>
 </body>
 </html>
