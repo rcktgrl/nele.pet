@@ -1,221 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Puppy pillow fortress</title>
-  <link rel="icon" type="image/x-icon" href="./assets/icons/favicon.ico">
-  <link rel="stylesheet" href="styles/index.css">
-</head>
-<body>
-  <div class="background-canvas" aria-hidden="true"></div>
-  <div class="hero-layer" aria-hidden="true">
-    <div class="hero-layer__slider"></div>
-  </div>
-  <!-- Cookie Popup -->
-  <div
-    id="cookie-popup"
-    role="dialog"
-    aria-live="polite"
-    aria-modal="true"
-    aria-labelledby="cookie-popup-title"
-    tabindex="-1"
-  >
-    <button
-      type="button"
-      id="cookie-info-button"
-      class="cookie-info-button"
-      title="What cookies do we use? 🍪 Click for the full list!"
-      aria-label="Open the list of cookies we use"
-      aria-haspopup="dialog"
-      aria-controls="cookie-info-modal"
-    >
-      ?
-    </button>
-    <p id="cookie-popup-title"><strong>I like cookies :3 (we use one to remember your choice!)</strong></p>
-    <div class="cookie-popup__actions">
-      <button id="cookie-no">no (leave page)</button>
-      <button id="cookie-yes">yes I do</button>
-    </div>
-  </div>
-
-  <div
-    id="cookie-info-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="cookie-info-title"
-    aria-hidden="true"
-  >
-    <div class="cookie-info-card">
-      <h2 id="cookie-info-title">Our cookie jar 🍪</h2>
-      <p>Here&apos;s the teeny list Firefox spotted:</p>
-      <ul>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Puppy pillow fortress</title>
+<meta name="description" content="A model railway in a pillow fort. Hop on and ride to the arcade, the gallery, the story, the blog and the guestbook.">
+<meta name="theme-color" content="#2a1650"><link rel="icon" type="image/x-icon" href="./assets/icons/favicon.ico">
+<style>@font-face{font-family:Atkinson Hyperlegible;font-weight:400;font-display:swap;src:url(./assets/railway/f/atk400.woff2)format("woff2")}@font-face{font-family:Atkinson Hyperlegible;font-weight:700;font-display:swap;src:url(./assets/railway/f/atk700.woff2)format("woff2")}:root{--ink:#24123f;--plum:#4b1f8f;--paper:#fbf6ee;--brass:#c9a35a;--night:#1d0f38}*{box-sizing:border-box}[hidden]{display:none!important}html,body{background:var(--night);height:100%;color:var(--ink);margin:0;font:400 18px/1.5 Atkinson Hyperlegible,system-ui,sans-serif;overflow:hidden}#fort{touch-action:none;opacity:0;width:100%;height:100%;transition:opacity 1.2s;display:block;position:fixed;inset:0}.ready #fort{opacity:1}a{color:var(--plum)}h1,h2{text-wrap:balance;margin:0;line-height:1.12}h1{letter-spacing:-.01em;font-size:clamp(34px,3.4vw,52px)}h2{font-size:32px}h3{margin:18px 0 6px;font-size:18px}p{text-wrap:pretty;margin:10px 0 0}.b,#tools button,#tools a{background:var(--plum);color:#fff;cursor:pointer;text-align:center;border:0;border-radius:8px;padding:13px 22px;font:700 18px/1.2 Atkinson Hyperlegible,system-ui,sans-serif;text-decoration:none;display:inline-block}.b:hover{background:#6430b4}.b.two{color:var(--plum);background:#e8dcf8}.b.two:hover{background:#dccaf4}:focus-visible{outline-offset:3px;outline:3px solid #ffb3d9}#tools{z-index:3;top:max(14px,env(safe-area-inset-top));gap:8px;display:flex;position:fixed;right:16px}#tools button,#tools a{color:#fff;background:#1d0f38d1;padding:11px 16px;font-size:16px}#tools a{background:var(--paper);color:var(--plum)}#tools button:hover{background:#4b1f8f}#tools a:hover{background:#fff}#hi{z-index:2;color:#fff;text-shadow:0 2px 14px #14082cd9,0 0 40px #14082cb3;width:min(430px,100vw - 32px);position:fixed;bottom:132px;left:max(20px,3vw)}#hi p{font-size:20px}#hi .b{background:var(--paper);color:var(--plum);text-shadow:none;margin-top:18px;padding:15px 30px;font-size:20px}#hi .b:hover{background:#fff}html:not([data-mode=intro]):not([data-mode=broken]) #hi{display:none}#wait{z-index:2;color:#e9dcff;pointer-events:none;place-content:center;font-size:20px;font-weight:700;transition:opacity .5s;display:grid;position:fixed;inset:0}.ready #wait,html:not(.ready) #hi{opacity:0}#card{z-index:2;background:var(--paper);overscroll-behavior:contain;border-radius:12px;width:min(430px,100vw - 32px);max-height:calc(100dvh - 210px);padding:24px 26px;position:fixed;bottom:128px;left:max(20px,3vw);overflow:auto;box-shadow:0 18px 50px #14082c73}#card ul{margin:12px 0 0;padding:0;list-style:none}#card li{border-top:1px solid #e5d9ee;padding:6px 0}.links{flex-wrap:wrap;gap:8px;margin-top:8px;display:flex}.links a{background:#e8dcf8;border-radius:7px;padding:8px 14px;font-weight:700;text-decoration:none}.links a:hover{background:#dccaf4}.row{flex-wrap:wrap;gap:10px;margin-top:20px;display:flex}#card>.row{margin-top:12px}#card iframe{border:0;border-radius:12px;width:100%;margin-top:10px}#card input,#card textarea{width:100%;color:var(--ink);font:inherit;background:#fff;border:2px solid #b79bd9;border-radius:8px;margin-top:4px;padding:11px 12px}#card label{margin-top:12px;font-weight:700;display:block}#card textarea{resize:vertical;height:84px}#paw-feedback:not(:empty){margin-top:10px;font-weight:700}#paw-prints .textbox{overflow-wrap:anywhere;border-top:1px solid #e5d9ee;padding:8px 0}#paw-prints p{margin:0}#card .stat b{min-width:92px;display:inline-block}#card .stat li:before{content:"";background:#a79db3;border-radius:50%;width:13px;height:13px;margin-right:10px;display:inline-block}#card .stat .up:before{background:#1a9a55}#card .stat .down:before{background:#c92f3a}details{margin-top:16px}summary{cursor:pointer;color:var(--plum);font-weight:700}#say{z-index:2;background:var(--paper);text-align:center;text-wrap:balance;border-radius:8px;width:max-content;max-width:min(620px,100vw - 32px);margin:0;padding:11px 20px;font-weight:700;position:fixed;bottom:122px;left:50%;transform:translate(-50%)}#line{z-index:2;padding:16px max(10px,2vw) max(12px,env(safe-area-inset-bottom));background:#1d0f38eb;position:fixed;bottom:0;left:0;right:0}#line ol{grid-template-columns:repeat(7,1fr);max-width:1080px;margin:auto;padding:0;list-style:none;display:grid;position:relative}#line ol:before{content:"";border-top:3px solid var(--brass);border-bottom:3px solid var(--brass);height:8px;position:absolute;top:9px;left:7.14%;right:7.14%}#line a{color:#fff;text-align:center;justify-items:center;gap:7px;padding-bottom:4px;font-size:17px;line-height:1.2;text-decoration:none;display:grid;position:relative}#line a:before{content:"";background:var(--night);border:5px solid var(--brass);border-radius:50%;width:26px;height:26px;transition:background .2s}#line a:hover:before{background:#8a5fd0}#line a[aria-current]:before{background:#ff9bd0;border-color:#fff}#line a[aria-current]{font-weight:700}#hear{clip-path:inset(50%);width:1px;height:1px;position:absolute;overflow:hidden}#dim{z-index:9;background:var(--night);opacity:0;pointer-events:none;transition:opacity .25s;position:fixed;inset:0}.dim #dim{opacity:1}[data-mode=broken] #hop,[data-mode=broken] #fort,[data-mode=broken] #lamp,[data-mode=broken] #sound{display:none}@media (max-width:720px),(max-height:620px){html,body{font-size:17px}#hi,#card{bottom:96px;left:16px}#card{max-height:46dvh;padding:18px 18px 20px}h2{font-size:27px}#hi p{font-size:18px}#say{bottom:98px}#line{padding-left:4px;padding-right:4px}#line a{font-size:13px}#line a:before{border-width:4px;width:22px;height:22px}#line ol:before{top:7px}#tools{justify-content:flex-end;left:12px;right:12px}#tools button,#tools a{padding:10px 12px;font-size:15px}.b{padding:11px 18px;font-size:17px}}@media (max-height:500px){#card{width:min(400px,46vw);max-height:calc(100dvh - 150px)}#hi{width:min(400px,46vw)}#hi p{display:none}}@media (prefers-reduced-motion:reduce){*{transition:none!important}}</style>  <script type="module" crossorigin src="./assets/railway/index-C8S3KIf5.js"></script>
+</head><body>
+<canvas id="fort" aria-hidden="true"></canvas><div id="wait">Building the fort…</div>
+<div id="tools"><button id="lamp">Lights off</button><button id="sound">Sound off</button><a href="flat.html">Use flat page</a></div>
+<main>
+<section id="hi"><h1>Puppy pillow fortress</h1><p>Somebody built a model railway in the pillow fort. It goes everywhere on this site, and you fit inside.</p>
+<div id="lost" hidden><p>Your browser couldn’t draw the railway just now. The stops below still work, and the flat page has everything.</p></div><button id="hop" class="b">All aboard</button><p id="heavy" hidden>The railway is a lot of work for this computer. The flat page is much quicker.</p></section>
+<section id="card" hidden>
+<article data-stop="home" hidden><h2>About us</h2><p>Hello! We are the RCKT_GRL System: Pumpkin (She/it/pup), Nyx (She/her), Catt (She/her), Nyky (She/it), Samantha (She/they) .</p><ul><li>We hail from the ancient past of the 22nd day from the Second Month in the year 1998</li><li>I do a lot of lewd things, so minors do not Interact</li><li>I am a committed anti-fascist and Communist</li><li>I'm trans and on Estrogen since 04.02.2025🏳️‍⚧️</li><li>I am considering myself as Sapphic/bi though I definitely prefer Women</li><li>I am poly and currently have 3 Girlfriends and 2 Boyfriends</li><li>ΘΔ I'm a Therian (Dog) 🐶</li><li>💜 Purple is my favourite colour</li><li>🚀 Rockets are pretty cool I guess</li><li>🔌🚗 Electric car enthusiast, currently have a Tesla Model Y (fuck Elon) and a 95’ Mazda Miata</li><li>🚂 Train enthusiast</li><li>fuck elon musk</li><li>be yourself especially if it's weird</li></ul><h3>Find us</h3><div class="links"><a href="https://discord.gg/Jhj2znHaEB" target="_blank" rel="noopener">Discord Server</a><a href="https://bsky.app/profile/nele.pet" target="_blank" rel="noopener">Bluesky</a><a href="https://www.tumblr.com/nele-likes-stuff" target="_blank" rel="noopener">Tumblr</a><a href="https://www.reddit.com/user/CapFuture_/" target="_blank" rel="noopener">Reddit</a><a href="https://steamcommunity.com/id/RCKT_GRL/" target="_blank" rel="noopener">Steam</a></div><h3>Playlist Vibes</h3><button id="music" class="b two">Load our Spotify playlist</button><details><summary>Which cookies are in the jar? 🍪</summary><p>This page sets none. The flat page has one, and two helpers bring their own:</p><ul>
         <li><strong>cookieConsent</strong> &ndash; our only first-party cookie. It remembers that you said yes so the blur and banner stay gone for a year.</li>
         <li><strong>sp_t</strong> &ndash; set by the Spotify playlist iframe so the embed can keep your Spotify session happy.</li>
         <li><strong>sp_landing</strong> &ndash; another Spotify helper that recalls which Spotify page the iframe last loaded.</li>
         <li><strong>__cf_bm</strong> &ndash; Cloudflare&apos;s bot-fairy from Supabase, making sure the paw-print data is requested by a real pupper-lover.</li>
-      </ul>
-      <p>Firefox usually counts three right away because our <code>cookieConsent</code> cookie only appears after you press “yes”.</p>
-      <button type="button" class="cookie-info-close" id="cookie-info-close">Close cookie peek</button>
-    </div>
-  </div>
-
-  <!-- KSP Mod Download Modal -->
-  <div
-    id="ksp-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="ksp-modal-title"
-    aria-hidden="true"
-  >
-    <div class="ksp-modal-card">
-      <h2 id="ksp-modal-title">🚀 Download KSP Server Mods</h2>
-      <p>Download the modpack required to join our KSP server?</p>
-      <p>This will download <strong>GameData.zip</strong>, which you will unpack into your KSP <strong>GameData</strong> folder. You will need to take the mods inside the unpacked GameData folder and put them into your existing KSP GameData folder. This mod pack includes all the exact mods the server enforces (<strong>MechJeb2</strong> + <strong>Kerbal Engineer Redux</strong>).</p>
-      <p class="ksp-modal__note">Note: Making History and Breaking Ground DLC are included too. </p>
-      <div class="ksp-modal__actions">
-        <button type="button" id="ksp-modal-download">Download</button>
-        <button type="button" id="ksp-modal-cancel">Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Side Buttons -->
-  <div id="right-side-buttons">
-    <a id="blog-link" class="side-button side-button--right" href="./pages/blog.html">
-      <span class="vertical-text vertical-text--bottom-to-top">
-        <span class="vertical-text__inner">📓 Blog</span>
-      </span>
-    </a>
-    <a id="story-link" class="side-button side-button--right" href="./pages/story.html">
-      <span class="vertical-text vertical-text--bottom-to-top">
-        <span class="vertical-text__inner">📖 Story</span>
-      </span>
-    </a>
-    <a id="game-link" class="side-button side-button--right" href="./games/index.html">
-      <span class="vertical-text vertical-text--bottom-to-top">
-        <span class="vertical-text__inner">🕹️ Arcade</span>
-      </span>
-    </a>
-    <a id="gallery-link" class="side-button side-button--right" href="./pages/gallery.html">
-      <span class="vertical-text vertical-text--bottom-to-top">
-        <span class="vertical-text__inner">🎨 Gallery</span>
-      </span>
-    </a>
-  </div>
-  <div id="paw-open" class="side-button side-button--left">
-    <span class="vertical-text vertical-text--top-to-bottom">
-      <span class="vertical-text__inner">🐾 Pawprints</span>
-    </span>
-  </div>
-  <!-- Paw Print Panel -->
-  <div id="paw-panel">
-    <button id="paw-close">❌ Close</button>
-    <h2>🐾 Leave a Paw Print</h2>
-    <input id="paw-name" maxlength="50" placeholder="Your name (required)" />
-    <textarea id="paw-input" maxlength="100" placeholder="Say something cute (max 100 chars)"></textarea>
-    <button id="paw-submit">Submit</button>
-    <div id="paw-feedback"></div>
-    <h3>Recent Paw Prints</h3>
-    <div id="paw-prints"></div>
-  </div>
-
-  <!-- Bark Sound -->
-  <audio id="bark-sound" preload="auto">
-    <source src="./assets/audio/Lucy.aac" type="audio/aac">
-  </audio>
-
-  <!-- Main Content -->
-  <div class="container">
-    <h1>Puppy pillow fortress</h1>
-
-    <div id="server-status" class="server-status">
-      <button
-        type="button"
-        id="ksp-status-btn"
-        class="server-status__item ksp-status-btn"
-        aria-haspopup="dialog"
-        aria-controls="ksp-modal"
-        title="Click to download mods for our KSP server"
-      >
-        <span class="status-dot" id="dot-ksp"></span> KSP
-      </button>
-      <span class="server-status__item">
-        <span class="status-dot" id="dot-matrix"></span> Matrix
-      </span>
-      <span class="server-status__item">
-        <span class="status-dot" id="dot-beammp"></span> BeamMP
-      </span>
-    </div>
-
-    <div class="textbox">
-      <h2>About Me</h2>
-      <p>Hello! We are the RCKT_GRL System: Pumpkin (She/it/pup), Nyx (She/her), Catt (She/her), Nyky (She/it), Samantha (She/they) .<br>
-        We hail from the ancient past of the 22nd day from the Second Month in the year 1998 | I do a lot of lewd things, so minors do not Interact |
-        I am a committed anti-fascist and Communist | I'm trans and on Estrogen since 04.02.2025🏳️‍⚧️ |
-        I am considering myself as Sapphic/bi though I definitely prefer Women | I am poly and currently have 3 Girlfriends and 2 Boyfriends |
-        ΘΔ I'm a Therian (Dog) 🐶 |
-        💜 Purple is my favourite colour | 🚀 Rockets are pretty cool I guess |
-        🔌🚗 Electric car enthusiast, currently have a Tesla Model Y (fuck Elon) and a 95’ Mazda Miata |
-        🚂 Train enthusiast | fuck elon musk | be yourself especially if it's weird
-      </p>
-    </div>
-
-    <div class="textbox">
-      <h2>Links</h2>
-      <a class="link-button" href="https://discord.gg/Jhj2znHaEB" target="_blank">Discord Server</a>
-      <a class="link-button" href="https://bsky.app/profile/nele.pet" target="_blank">Bluesky</a>
-      <a class="link-button" href="https://www.tumblr.com/nele-likes-stuff" target="_blank">Tumblr</a>
-      <a class="link-button" href="https://www.reddit.com/user/CapFuture_/" target="_blank">Reddit</a>
-      <a class="link-button" href="https://steamcommunity.com/id/RCKT_GRL/" target="_blank">Steam</a>
-    </div>
-
-    <div class="textbox">
-      <h2>Playlist Vibes</h2>
-      <iframe style="border-radius:12px"
-        src="https://open.spotify.com/embed/playlist/2wjQcW9o0hHiWqchz5XuzF?utm_source=generator&theme=0"
-        width="100%" height="352" frameBorder="0" allowfullscreen=""
-        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-        loading="lazy">
-      </iframe>
-    </div>
-
-    <div class="textbox">
-      <h2>🌙 Snuggle Squad Gallery</h2>
-      <p>Peek at the cozy OCs keeping our pillow fort canvas dreamy and bright.</p>
-      <div class="ocs-gallery" data-gallery-slider>
-        <button class="ocs-gallery__nav" type="button" data-gallery-prev aria-label="View previous artwork">◀</button>
-        <figure class="ocs-gallery__figure">
-          <img class="ocs-gallery__image" data-gallery-image alt="" />
-          <figcaption class="ocs-gallery__caption" data-gallery-caption></figcaption>
-        </figure>
-        <button class="ocs-gallery__nav" type="button" data-gallery-next aria-label="View next artwork">▶</button>
-      </div>
-      <a class="link-button" href="./pages/gallery.html">Open full gallery</a>
-    </div>
-
-    <div class="textbox">
-      <h2>🔊 Bark Test </br> (credit to <a href="https://lucy.moe">Lucy</a> for the cute sound)</h2>
-      <button id="bark-test">Test Bark</button>
-      <div id="volume-wrapper">
-        <div id="volume-icon">🔊</div>
-        <input type="range" id="volume-control" min="0" max="100" step="1">
-        <div id="volume-label">Volume: Bark</div>
-      </div>
-    </div>
-
-    <button
-      type="button"
-      id="cookie-bear-button"
-      class="bear-cookie-button"
-      title="Removes: cookieConsent (our remember-me cookie). Spotify & Cloudflare cookies stay snuggled on their own sites."
-      aria-label="Ask the bear to remove the cookies we can"
-    >
-      <img src="https://placebear.com/600/300" alt="A cute bear ready to tidy up cookies" />
-    </button>
-  </div>
-
-  <!-- JavaScript -->
-  <script type="module" src="scripts/index.js"></script>
-</body>
-</html>
+      </ul></details></article>
+<article data-stop="arcade" hidden><h2>Arcade</h2><p>F³ Racing, Red Mesa Rally, Bomber, tower defense and an AI you can train. One account works in all of them.</p><div class="row"><a class="b open" href="games/index.html">Play</a></div></article>
+<article data-stop="servers" hidden><h2>Rocket pad</h2><p>Our game and chat servers. The railway signals out there show the same thing, live.</p><ul class="stat"><li id="st-lmp"><b>KSP</b> <span>asking…</span></li><li id="st-matrix"><b>Matrix</b> <span>asking…</span></li><li id="st-beammp"><b>BeamMP</b> <span>asking…</span></li></ul><h3>Fly with us in KSP</h3><p>You need the exact mods the server uses, <strong>MechJeb2</strong> and <strong>Kerbal Engineer Redux</strong>. Unpack GameData.zip and put the folders inside it into your own KSP GameData folder. Making History and Breaking Ground DLC are included too.</p><div class="row"><a class="b" href="https://dl.nele.pet/GameData.zip" rel="noopener noreferrer">Download the mods</a></div></article>
+<article data-stop="gallery" hidden><h2>OC Gallery</h2><p>Pumpkin, Nyx, Kiki and Catt, drawn by Elly and Evil Impu.</p><div class="row"><a class="b open" href="pages/gallery.html">See the art</a></div></article>
+<article data-stop="story" hidden><h2>Story Time</h2><p>Grab a blanket, get comfy, and enjoy the latest adventure from the Puppy Pillow Fortress!</p><div class="row"><a class="b open" href="pages/story.html">Read the story</a></div></article>
+<article data-stop="blog" hidden><h2>Blog Pupdates</h2><p>All the cozy ramblings, collected in one snuggly spot.</p><div class="row"><a class="b open" href="pages/blog.html">Read the blog</a></div></article>
+<article data-stop="paws" hidden><h2>Leave a paw print</h2><div id="paw-panel"><label for="paw-name">Your name</label><input id="paw-name" maxlength="50" autocomplete="nickname"><label for="paw-input">Say something cute (max 100 characters)</label><textarea id="paw-input" maxlength="100"></textarea><div class="row"><button id="paw-submit" class="b">Submit</button></div><div id="paw-feedback" role="status"></div><h3>Recent paw prints</h3><div id="paw-prints"></div><button id="paw-open" hidden>Refresh</button></div></article>
+<div class="row"><button id="next" class="b two">Ride on</button></div></section>
+<p id="say" hidden></p><p id="hear" aria-live="polite"></p>
+</main>
+<nav id="line" aria-label="Stops"><ol><li><a href="flat.html" data-stop="home">Home</a></li><li><a href="games/index.html" data-stop="arcade">Arcade</a></li><li><a href="flat.html" data-stop="servers">Servers</a></li><li><a href="pages/gallery.html" data-stop="gallery">Gallery</a></li><li><a href="pages/story.html" data-stop="story">Story</a></li><li><a href="pages/blog.html" data-stop="blog">Blog</a></li><li><a href="flat.html" data-stop="paws">Paws</a></li></ol></nav><div id="dim"></div>
+<noscript><style>#hop,#fort,#wait,#lamp,#sound{display:none!important}html:not(.ready) #hi{opacity:1!important;display:block!important}</style></noscript>
+</body></html>

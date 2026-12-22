@@ -73,6 +73,9 @@ export function initOcsGallerySlider() {
    */
   function render() {
     const artwork    = galleryArtworks[clampIndex(currentIndex)];
+    // The small copy is enough for ordinary screens; sharper ones fetch the original.
+    imageEl.sizes    = '640px';
+    imageEl.srcset   = artwork.small ? `${encodeURI(artwork.small)} 640w, ${encodeURI(artwork.src)} 1600w` : '';
     imageEl.src      = artwork.src;
     imageEl.alt      = artwork.alt;
     captionEl.textContent = artwork.caption;

@@ -1,0 +1,16 @@
+// A camera lens: sharp where you look, soft in front and behind. That softness is what makes a model look like a model.
+import * as THREE from 'three';
+import { phone } from './kit.js';
+export function lens(R, scene, cam) {
+  const half = R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float'), rt = new THREE.WebGLRenderTarget(4, 4, { type: half ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: phone ? 2 : 4, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
+  const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: { c: { value: rt.texture }, d: { value: rt.depthTexture }, px: { value: new THREE.Vector2() }, near: { value: .1 }, far: { value: 1500 }, focus: { value: 50 }, amount: { value: 1 }, maxR: { value: 9 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `varying vec2 u; uniform sampler2D c, d; uniform vec2 px; uniform float near, far, focus, amount, maxR;
+      float dist(vec2 p){ float z = texture2D(d, p).x * 2. - 1.; return 2. * near * far / (far + near - z * (far - near)); }
+      float coc(float z){ return clamp(abs(1. - focus / z) - .1, 0., 1.) * amount * maxR; }
+      vec3 aces(vec3 x){ x *= 1.12; const mat3 A = mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777), B = mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602); x = A * x; x = (x * (x + .0245786) - .000090537) / (x * (.983729 * x + .432951) + .238081); return clamp(B * x, 0., 1.); }
+      void main(){ if (amount < .001) { vec3 y = aces(texture2D(c, u).rgb); gl_FragColor = vec4(pow(y, vec3(1. / 2.2)), 1.); return; } float z0 = dist(u), r0 = coc(z0); vec3 s = min(texture2D(c, u).rgb, vec3(12.)); float w = 1.; vec3 gl = vec3(0.);
+        for (int i = 1; i < ${phone ? 20 : 38}; i++) { float f = float(i), r = sqrt(f / ${phone ? '20.' : '38.'}), a = f * 2.39996; vec2 o = vec2(cos(a), sin(a)) * r; vec2 q = u + o * px * maxR * max(amount, .001); float z = dist(q), k = coc(z); if (z > z0) k = min(k, r0 * 1.6); float t = smoothstep(r * maxR * amount - 1., r * maxR * amount + 1., k); vec3 v = min(texture2D(c, q).rgb, vec3(12.)); s += v * t; w += t; vec3 h = texture2D(c, u + o * px * 26.).rgb; gl += min(max(h - 1.3, 0.), vec3(4.)) * (1. - r * .8); }
+        vec3 x = s / w + gl * ${phone ? '.018' : '.0095'}; x = aces(x); x = clamp(mix(vec3(dot(x, vec3(.3, .59, .11))), x, 1.16), 0., 1.); vec2 e = u - .5; x *= 1. - dot(e, e) * .5; gl_FragColor = vec4(pow(x, vec3(1. / 2.2)), 1.); }` });
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), sc = new THREE.Scene(), oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); q.frustumCulled = false; sc.add(q); let am = 1, fo = 200;
+  return { plain: false, size(w, h) { rt.setSize(w, h); m.uniforms.px.value.set(1 / w, 1 / h); m.uniforms.maxR.value = Math.max(3, h * .0085); }, render(focus, amount, dt) { fo += (focus - fo) * Math.min(1, dt * 4); am += (amount - am) * Math.min(1, dt * 3); m.uniforms.focus.value = fo; m.uniforms.amount.value = this.plain ? 0 : am; m.uniforms.near.value = cam.near; m.uniforms.far.value = cam.far; R.setRenderTarget(rt); R.render(scene, cam); R.setRenderTarget(null); R.render(sc, oc); } };
+}
