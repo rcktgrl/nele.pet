@@ -28,7 +28,7 @@ export const lit = (color, k = 2) => new THREE.MeshStandardMaterial({ color, emi
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), SC = new THREE.Vector3();
 export class Sprue {
-  constructor() { this.parts = new Map(); this.base = new THREE.Matrix4(); }
+  constructor() { this.guests = []; this.parts = new Map(); this.base = new THREE.Matrix4(); }
   at(x = 0, y = 0, z = 0, ry = 0, s = 1) { this.base.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(s, s, s)); return this; }
   add(mat, geo, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1]) { const g = geo.index ? geo.toNonIndexed() : geo.clone(); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); M.compose(P.set(...p), Q.setFromEuler(E.set(...r)), SC.set(...s)).premultiply(this.base); g.applyMatrix4(M); if (!this.parts.has(mat)) this.parts.set(mat, []); this.parts.get(mat).push(g); return this; }
   /** a box standing on y, its picture laid out in metres */
@@ -36,7 +36,7 @@ export class Sprue {
   round(mat, w, h, d, x = 0, y = 0, z = 0, k = .1, r = [0, 0, 0]) { return this.add(mat, new RoundedBoxGeometry(w, h, d, 3, Math.min(k, w / 2.01, h / 2.01, d / 2.01)), [x, y + h / 2, z], r); }
   cyl(mat, a, b, h, x = 0, y = 0, z = 0, r = [0, 0, 0], n = 16) { return this.add(mat, new THREE.CylinderGeometry(a, b, h, n), [x, r[0] || r[1] || r[2] ? y : y + h / 2, z], r); } // lying down: y is its middle
   ball(mat, R, x = 0, y = 0, z = 0, s = [1, 1, 1], n = 16) { return this.add(mat, new THREE.SphereGeometry(R, n, Math.ceil(n * .7)), [x, y, z], [0, 0, 0], s); }
-  build({ cast = true, receive = true } = {}) { const g = new THREE.Group(); for (const [mat, l] of this.parts) { const m = new THREE.Mesh(mergeGeometries(l), mat); m.castShadow = cast && !mat.transparent; m.receiveShadow = receive; g.add(m); } this.parts.clear(); return g; }
+  build({ cast = true, receive = true } = {}) { const g = new THREE.Group(); for (const [mat, l] of this.parts) { const m = new THREE.Mesh(mergeGeometries(l), mat); m.castShadow = cast && !mat.transparent; m.receiveShadow = receive; g.add(m); } this.parts.clear(); for (const f of this.guests.splice(0)) f(g); return g; }
 }
 export function sign(text, w, h, { bg = '#4b1f8f', fg = '#ffffff', glow = 0, sub, rim = true, font = '700 100px "Atkinson Hyperlegible"' } = {}) {
   const k = document.createElement('canvas'), s = Math.min(180, 1400 / w); k.width = w * s; k.height = h * s; const c = k.getContext('2d'), W = k.width, H = k.height; c.fillStyle = bg; c.fillRect(0, 0, W, H); if (rim) { c.strokeStyle = fg; c.lineWidth = H * .035; c.strokeRect(H * .07, H * .07, W - H * .14, H * .86); }

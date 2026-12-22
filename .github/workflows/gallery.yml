@@ -1,0 +1,25 @@
+name: Gallery
+on:
+  push:
+    branches: [main]
+    paths: ['gallery/**', '!gallery/web/**', '!gallery/list.json', '!gallery/README.md']
+  workflow_dispatch:
+permissions: { contents: write, pages: write }
+concurrency: { group: gallery }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pillow pillow-heif && /tmp/v/bin/python gallery/build.py
+      - name: Save the new list and tell the site to rebuild
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          git add gallery
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Gallery: update the list"
+          git pull -q --rebase origin main && git push -q
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { phone, clamp, smooth, lerp, loading } from './kit.js';
 import { at, LEN, RAIL, HALF, buildLand, inTunnel, bulbs, lod } from './land.js';
-import { plan, buildStops, lamps } from './stops.js';
+import { plan, buildStops } from './stops.js'; import { lamps } from './lamps.js'; import { loadPeople } from './people.js';
 import { buildTrain } from './train.js';
 import { lens } from './lens.js';
 const $ = (i) => document.getElementById(i), root = document.documentElement, V = THREE.Vector3, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, Q = new URLSearchParams(location.search), breathe = () => new Promise((r) => setTimeout(r, 0));
@@ -14,7 +14,7 @@ async function start() {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .12, 1500); scene.background = new THREE.Color('#2a1650'); scene.fog = new THREE.Fog('#3b2168', 260, 900);
   const pm = new THREE.PMREMGenerator(R); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose();
   const sun = new THREE.DirectionalLight('#fff0d8', 3.2); sun.position.set(-95, 150, 120); sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 2048 : 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .06; sun.shadow.radius = 2.5; scene.add(sun, sun.target); const hemi = new THREE.HemisphereLight('#efe2ff', '#6b5170', .7); scene.add(hemi); const wash = new THREE.PointLight('#d79bff', 9000, 700, 1.6); wash.position.set(0, 120, -40); scene.add(wash);
-  plan(); await breathe(); buildLand(scene); await breathe(); const stops = buildStops(scene); await breathe(); const train = buildTrain(scene), post = lens(R, scene, cam);
+  loadPeople(); plan(); await breathe(); buildLand(scene); await breathe(); const stops = buildStops(scene); await breathe(); const train = buildTrain(scene), post = lens(R, scene, cam);
   await new Promise((r) => { let done = false; const f = () => { if (!done) { done = true; r(); } }; loading.onLoad = () => setTimeout(f, 60); setTimeout(f, 9000); loading.itemStart('x'); loading.itemEnd('x'); });
 
   // ---- light switch ----
