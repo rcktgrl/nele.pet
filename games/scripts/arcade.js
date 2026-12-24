@@ -7,7 +7,7 @@
  *  - Displaying an auth overlay (log in / register / forgot password) for
  *    unauthenticated visitors.
  *  - Registering new accounts with an email, username, and password.
- *  - Logging in by username or email.
+ *  - Logging in by username (a full email typed there still works).
  *  - Updating passwords and usernames from the account management panel.
  *  - Syncing a new username to the TurboRace leaderboard records.
  *  - Caching the active user in localStorage so the page can render the
@@ -282,19 +282,24 @@ function setMode(mode) {
     submitButton.textContent = 'Send reset email';
   } else {
     formTitle.textContent    = 'Log in to Arcade';
-    formSubtitle.textContent = 'Log in with your username or email and password.';
+    formSubtitle.textContent = 'Log in with your username and password.';
     submitButton.textContent = 'Log in';
   }
 
   // Show/hide and enable/disable fields based on the mode.
-  // The forgot-password flow only needs an email, so the other fields are hidden.
+  // Login needs username + password, forgot-password only an email, register all three.
   usernameLabel.hidden    = isForgot;
   usernameInput.required  = !isForgot;
   usernameInput.disabled  = isForgot;
 
-  emailInput.parentElement.hidden = isForgot;
-  emailInput.required  = isRegister || isForgot;
-  emailInput.disabled  = isForgot;
+  // An old account whose username can't be looked up may still type its email
+  // into the username field, so login allows the longer length.
+  usernameInput.maxLength = isRegister ? 24 : 120;
+
+  const needsEmail = isRegister || isForgot;
+  emailInput.parentElement.hidden = !needsEmail;
+  emailInput.required  = needsEmail;
+  emailInput.disabled  = !needsEmail;
 
   passwordLabel.hidden    = isForgot;
   passwordInput.required  = !isForgot;
@@ -307,7 +312,7 @@ function setMode(mode) {
   form.hidden     = false;
 
   // Focus the most relevant input for this mode.
-  const firstInput = (isRegister || isForgot) ? emailInput : usernameInput;
+  const firstInput = needsEmail ? emailInput : usernameInput;
   firstInput.focus();
 }
 
@@ -371,7 +376,7 @@ async function resolveLoginEmail(username) {
     if (!rpcData) {
       return {
         email: '',
-        errorMessage: 'Username not found. If this is an existing account, try logging in with your email once to refresh your profile.',
+        errorMessage: 'Username not found. If this is an existing account, try typing your email in the username field once to refresh your profile.',
       };
     }
 
@@ -394,7 +399,7 @@ async function resolveLoginEmail(username) {
     return {
       email: '',
       errorMessage:
-        'Username login is not available on this branch yet. Please log in with your email, or run the latest Supabase auth migration.',
+        'Username login is not available on this branch yet. Please type your email in the username field, or run the latest Supabase auth migration.',
     };
   }
 
@@ -402,7 +407,7 @@ async function resolveLoginEmail(username) {
     return {
       email: '',
       errorMessage:
-        'Username not found. If this is an existing account, try logging in with your email once to refresh your profile.',
+        'Username not found. If this is an existing account, try typing your email in the username field once to refresh your profile.',
     };
   }
 
@@ -637,9 +642,9 @@ async function updateUsernameEverywhere(newUsername) {
  * Validate the form fields and perform the login or registration action for
  * the given mode.
  *
- * For login, the visitor may enter a username or email in the identifier field.
- * If they enter a username, resolveLoginEmail translates it to an email before
- * calling signInWithPassword.
+ * Login only asks for a username; resolveLoginEmail translates it to an email
+ * before calling signInWithPassword. A full email typed into the username field
+ * is used directly.
  *
  * @param {'login'|'register'|'forgot'} mode
  */
@@ -668,7 +673,7 @@ async function loginOrRegister(mode) {
   }
 
   if (mode === 'login' && !loginIdentifier) {
-    feedback.textContent = 'Username or email is required for login.';
+    feedback.textContent = 'Please enter your username.';
     return;
   }
 
@@ -686,9 +691,6 @@ async function loginOrRegister(mode) {
     if (isValidEmail(loginIdentifier)) {
       // The visitor typed a full email address — use it directly.
       loginEmail = normalizeEmail(loginIdentifier);
-    } else if (isValidEmail(registrationEmail)) {
-      // The visitor filled the email field separately.
-      loginEmail = registrationEmail;
     } else {
       // The identifier looks like a username — look up the associated email.
       const { email, errorMessage } = await resolveLoginEmail(loginIdentifier);
@@ -798,9 +800,9 @@ backButton?.addEventListener('click', () => {
   showModeChooser();
 });
 
-/** Send a password reset email using the email field's current value. */
-forgotPasswordButton?.addEventListener('click', async () => {
-  await sendPasswordReset(emailInput.value);
+/** Switch to forgot-password mode, which asks for the account email. */
+forgotPasswordButton?.addEventListener('click', () => {
+  setMode('forgot');
 });
 
 // ---------------------------------------------------------------------------
