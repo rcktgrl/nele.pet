@@ -47,3 +47,6 @@
 /* choosing and typing with a controller */
 #pick { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: #0008; } #pick > div { background: #0d0f12; padding: 24px 28px; max-height: 92vh; overflow: auto; display: grid; gap: 14px; } #pick h2 { font: italic 900 24px/1 Mont; color: #ffb21a; } #pick .list { display: grid; gap: 6px; min-width: 300px; } #pick button { font: 700 17px/1 Mont; color: #f4f1ea; background: #1b1f25; border: 0; padding: 14px 18px; text-align: left; cursor: pointer; } #pick .list [aria-pressed=true] { box-shadow: inset 6px 0 #ffb21a; } #pick button:focus { background: #f4f1ea; color: #0d0f12; outline: 0; }
 #pick output { font: 700 24px/1 Mont; background: #1b1f25; padding: 14px 16px; min-height: 52px; } #pick .keys { display: flex; gap: 6px; } #pick .keys button { min-width: 48px; text-align: center; padding: 14px 10px; } .padkeys { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #b4bac2; font-size: 14px; }
+
+/* readable in front of a white cloud */
+#times, #now, #place { text-shadow: 0 0 3px #0d0f12, 0 1px 5px #0d0f12, 0 0 12px #0d0f12b0; }
