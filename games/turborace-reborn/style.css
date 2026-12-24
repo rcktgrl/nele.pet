@@ -96,7 +96,7 @@ body:has(#veil:not([hidden])) #health { display: none; }
 #home-tiles { display: none; } #back { justify-self: start; margin-top: 16px; font: 700 15px/1 Mont; color: #f4f1ea; background: #1b1f25; border: 0; padding: 12px 16px; cursor: pointer; } #back[hidden] { display: none; } #back:hover, #back:focus-visible { background: #f4f1ea; color: #0d0f12; outline: 0; }
 #plan label[for="plan-mode"], #plan-mode { display: none; } #story, #draw { display: none; } /* they have tiles of their own */
 #veil.home:not(.setting) > :not(h1, #load, #bar, #home-tiles, #mag, small) { display: none; } #veil.home:not(.setting) > #home-tiles { display: grid; }
-#home-tiles { grid-template-columns: repeat(4, minmax(0, 230px)); gap: 14px; margin-top: 30px; }
+#home-tiles { grid-template-columns: repeat(5, minmax(0, 200px)); gap: 14px; margin-top: 30px; }
 #home-tiles button { display: grid; justify-items: start; align-content: end; gap: 8px; min-height: 190px; text-align: left; font: inherit; color: #f4f1ea; background: #1b1f25; border: 0; border-bottom: 8px solid var(--c); padding: 20px; cursor: pointer; }
 #home-tiles svg { width: 62px; height: 62px; color: var(--c); margin-bottom: 14px; } #home-tiles b { font: italic 900 30px/1 Mont; } #home-tiles span { color: #b4bac2; font-size: 14px; line-height: 1.35; }
 #home-tiles button:hover, #home-tiles button:focus-visible { background: var(--c); color: #0d0f12; outline: 3px solid #f4f1ea; outline-offset: 2px; } #home-tiles button:is(:hover, :focus-visible) :is(svg, span) { color: #0d0f12; }
