@@ -83,3 +83,21 @@
 @keyframes slam { from { transform: scale(2.6) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fall { to { transform: translate(6vw, 112vh) rotate(900deg); } }
 @media (prefers-reduced-motion: reduce) { #finish b, #finish span { animation: none; } #finish i { display: none; } }
+
+/* the countdown of a rolling start */
+#count { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); z-index: 2; pointer-events: none; white-space: nowrap; font: italic 900 clamp(80px, 14vw, 170px)/1 Mont; color: #ffb21a; -webkit-text-stroke: .045em #0d0f12; paint-order: stroke fill; text-shadow: 0 .06em 0 #0d0f12; }
+#count.word { font-size: clamp(28px, 4vw, 48px); color: #f4f1ea; } #count[hidden] { display: none; }
+
+/* damage, the box, penalties */
+#health { position: fixed; right: 26px; bottom: 150px; z-index: 1; pointer-events: none; font: italic 900 24px/1 Mont; color: #f4f1ea; -webkit-text-stroke: .18em #0d0f12; paint-order: stroke fill; } #health[hidden] { display: none; } #health.worn { color: #ffb21a; } #health.bad { color: #ff4a3d; } #health.box { color: #5fc8ff; }
+body:has(#veil:not([hidden])) #health { display: none; }
+
+/* the main menu */
+#home-tiles { display: none; } #back { justify-self: start; margin-top: 16px; font: 700 15px/1 Mont; color: #f4f1ea; background: #1b1f25; border: 0; padding: 12px 16px; cursor: pointer; } #back[hidden] { display: none; } #back:hover, #back:focus-visible { background: #f4f1ea; color: #0d0f12; outline: 0; }
+#plan label[for="plan-mode"], #plan-mode { display: none; } #story, #draw { display: none; } /* they have tiles of their own */
+#veil.home:not(.setting) > :not(h1, #load, #bar, #home-tiles, #mag, small) { display: none; } #veil.home:not(.setting) > #home-tiles { display: grid; }
+#home-tiles { grid-template-columns: repeat(3, minmax(0, 270px)); gap: 14px; margin-top: 30px; }
+#home-tiles button { display: grid; justify-items: start; align-content: end; gap: 8px; min-height: 190px; text-align: left; font: inherit; color: #f4f1ea; background: #1b1f25; border: 0; border-bottom: 8px solid var(--c); padding: 20px; cursor: pointer; }
+#home-tiles svg { width: 62px; height: 62px; color: var(--c); margin-bottom: 14px; } #home-tiles b { font: italic 900 30px/1 Mont; } #home-tiles span { color: #b4bac2; font-size: 14px; line-height: 1.35; }
+#home-tiles button:hover, #home-tiles button:focus-visible { background: var(--c); color: #0d0f12; outline: 3px solid #f4f1ea; outline-offset: 2px; } #home-tiles button:is(:hover, :focus-visible) :is(svg, span) { color: #0d0f12; }
+@media (max-width: 900px) { #home-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } #home-tiles button { min-height: 140px; padding: 14px; } #home-tiles b { font-size: 22px; } }
