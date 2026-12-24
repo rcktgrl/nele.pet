@@ -8,6 +8,7 @@
  */
 const GAMES = [
   ['rmr-version', './red-mesa-rally/index.html', /RMR_VERSION\s*=\s*'([^']+)'/],
+  ['tru-version', './turborace-unleashed/index.html', /TRR_VERSION\s*=\s*'([^']+)'/],
   ['trr-version', './turborace-reborn/index.html', /TRR_VERSION\s*=\s*'([^']+)'/],
 ];
 for (const [id, page, pattern] of GAMES) {
