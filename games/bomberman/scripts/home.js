@@ -1,4 +1,5 @@
 import { currentUser } from '../../scripts/account.js';
+import { askForName } from '../../scripts/save-prompt.js';
 import { rooms } from '../../scripts/rooms.js';
 
 // ─── DOM ──────────────────────────────────────────────────────────────────────
@@ -54,7 +55,7 @@ function renderRoomList(rooms) {
     btn.className = 'btn small';
     btn.textContent = 'Join';
     btn.addEventListener('click', () => {
-      if (!currentPlayerName) { setStatus('Log in to the Arcade first!', true); return; }
+      if (!currentPlayerName) { setStatus('Pick a username first!', true); return; }
       goToLobby(room.code, currentPlayerName, false, false);
     });
     row.appendChild(btn);
@@ -66,23 +67,20 @@ function escHtml(str) {
   return str.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 }
 
+function showAccount(justMade = false) {
+  const user = currentUser();
+  currentPlayerName = user?.name ?? null;
+  $('account-name').textContent = user?.name ?? '';
+  $('account-display').classList.toggle('hidden', !user);
+  $('login-prompt').classList.toggle('hidden', !!user && !justMade); // stays to show the new recovery code
+  $('create-btn').disabled = $('join-btn').disabled = !user;
+}
+
 // ─── Init ─────────────────────────────────────────────────────────────────────
 {
-  // Detect arcade account
-  const user = currentUser();
-  if (user) {
-    currentPlayerName = user.name;
-    $('account-name').textContent = user.name;
-    $('account-display').classList.remove('hidden');
-    $('login-prompt').classList.add('hidden');
-    $('create-btn').disabled = false;
-    $('join-btn').disabled   = false;
-  } else {
-    $('account-display').classList.add('hidden');
-    $('login-prompt').classList.remove('hidden');
-    $('create-btn').disabled = true;
-    $('join-btn').disabled   = true;
-  }
+  showAccount();
+  // Playing needs a name the others can see: pick one right here
+  if (!currentUser()) askForName($('login-prompt'), { why: 'Pick a username to play. Your points are saved under it.', done: () => showAccount(true) });
 
   // Pre-fill room code from invite link (?room=CODE)
   const inviteRoom = new URLSearchParams(location.search).get('room');
@@ -93,14 +91,14 @@ function escHtml(str) {
 
 // ─── Buttons ──────────────────────────────────────────────────────────────────
 $('create-btn').addEventListener('click', () => {
-  if (!currentPlayerName) { setStatus('Log in to the Arcade first!', true); return; }
+  if (!currentPlayerName) { setStatus('Pick a username first!', true); return; }
   const isPrivate = $('private-toggle').checked;
   const code = Math.random().toString(36).slice(2, 6).toUpperCase();
   goToLobby(code, currentPlayerName, true, isPrivate);
 });
 
 $('join-btn').addEventListener('click', () => {
-  if (!currentPlayerName) { setStatus('Log in to the Arcade first!', true); return; }
+  if (!currentPlayerName) { setStatus('Pick a username first!', true); return; }
   const code = $('room-code-input').value.trim().toUpperCase();
   if (code.length !== 4) { setStatus('Enter a valid 4-letter room code!', true); return; }
   goToLobby(code, currentPlayerName, false, false);

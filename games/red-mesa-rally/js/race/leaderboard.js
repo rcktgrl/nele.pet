@@ -43,22 +43,23 @@ Object.assign(Game.prototype, {
       if (tok === this.lbTok) el.innerHTML = '<tr><td class="muted">Online leaderboard unavailable</td></tr>';
     }
   },
-  /* the results screen: post your time if you're signed in, then show the board */
-  async resultsOnline(ev, time, bestLap, vehicle) {
+  /* the results screen: post your time (without an account: offer to make one first), then show the board */
+  async resultsOnline(ev, time, bestLap, vehicle, asked) {
     const el = $('resOnline'), note = $('resOnlineNote'), tok = this.lbTok = (this.lbTok || 0) + 1;
-    el.innerHTML = ''; note.textContent = 'Loading online times…';
+    el.innerHTML = ''; note.textContent = 'Loading online times…'; if (!asked) $('resAskName').replaceChildren(); // else it shows the new player's recovery code
     try {
       const user = await Leaderboard.user();
       let msg = '';
-      if (!user) msg = 'Sign in on the <a href="../">arcade page</a> to post your times online.';
-      else if (time > 0) {
+      if (user && time > 0) {
         const r = await Leaderboard.submit(ev.id, time, vehicle, bestLap);
         msg = r.improved ? `New online best · #${r.rank} on the board` : `Your online best ${fmtTime(r.best)} · #${r.rank}`;
       }
       const rows = await Leaderboard.top(ev.id, true);
       if (tok !== this.lbTok) return;
       el.innerHTML = this.onlineRows(rows, user);
-      note.innerHTML = msg || (rows.length ? '' : 'No online times yet.');
+      note.textContent = msg || (rows.length ? '' : 'No online times yet.');
+      const { askForName } = user || !(time > 0) ? {} : await import('../../../scripts/save-prompt.js');
+      if (askForName && tok === this.lbTok) askForName($('resAskName'), { why: `Put your ${fmtTime(time)} on the leaderboard?`, done: () => { this.profile = undefined; if (tok === this.lbTok) this.resultsOnline(ev, time, bestLap, vehicle, true); else Leaderboard.submit(ev.id, time, vehicle, bestLap).catch((e) => console.warn('leaderboard', e)); } });
     } catch (e) {
       console.warn('leaderboard', e);
       if (tok === this.lbTok) { el.innerHTML = ''; note.textContent = 'Online leaderboard unavailable'; }
