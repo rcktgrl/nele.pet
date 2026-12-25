@@ -3,7 +3,7 @@ Description=nele.pet arcade server
 RequiresMountsFor=/srv/arcade
 
 [Service]
-WorkingDirectory=%h/nele.pet/server
+WorkingDirectory=%h/nele-arcade/server
 ExecStart=%h/.local/node/bin/node server.js
 Restart=on-failure
 

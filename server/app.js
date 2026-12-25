@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { Fail } from './db.js';
 
-const MAX_BODY = 8192;
+const SMALL = 8192, GHOST = 1000000, MAP = 5000000; // largest request bodies, in bytes
 
 // At most `max` tries per address per hour, so names cannot be hoarded and codes cannot be guessed at speed.
 function limiter(max) {
@@ -15,50 +15,80 @@ function limiter(max) {
   };
 }
 
-async function readJson(req) {
-  let text = '';
+// JSON that is stored as text already.
+class Raw { constructor(json) { this.json = json; } }
+
+async function readJson(req, max) {
+  const chunks = [];
+  let size = 0;
   for await (const chunk of req) {
-    text += chunk;
-    if (text.length > MAX_BODY) throw new Fail(413, 'Too much data.');
+    chunks.push(chunk);
+    if ((size += chunk.length) > max) throw new Fail(413, 'Too much data.');
   }
-  if (!text) return {};
-  try { return Object(JSON.parse(text)); } catch { throw new Fail(400, 'Not valid JSON.'); }
+  if (!size) return {};
+  try { return Object(JSON.parse(Buffer.concat(chunks))); } catch { throw new Fail(400, 'Not valid JSON.'); }
 }
 
-export function createApp(store, { oldUser, origins }) {
-  const limits = { register: limiter(10), recover: limiter(20), claim: limiter(20) };
+export function createApp(store, data, { origins }) {
+  const limits = { register: limiter(10), recover: limiter(20), paw: limiter(10), score: limiter(200), map: limiter(60) };
 
   const routes = {
     'GET /api/health': () => ({ ok: true }),
     'POST /api/register': async ({ body, ip }) => { limits.register(ip); return store.register((await body()).username); },
     'POST /api/recover': async ({ body, ip }) => { limits.recover(ip); return store.recover((await body()).code); },
-    'POST /api/claim': async ({ body, ip }) => {
-      limits.claim(ip);
-      const { token } = await body();
-      if (typeof token !== 'string' || !token) throw new Fail(400, 'Missing token.');
-      const old = await oldUser(token);
-      return store.claim(old.id, old.username);
-    },
     'GET /api/me': ({ key }) => ({ user: store.who(key) }),
     'PATCH /api/me': async ({ body, key }) => ({ user: store.rename(store.who(key).id, (await body()).username) }),
     'POST /api/recovery-code': ({ key }) => ({ recoveryCode: store.newCode(store.who(key).id) }),
     'POST /api/logout': ({ key }) => { store.who(key); store.logout(key); return { ok: true }; },
+
+    'GET /api/scores/:game/:track': ({ args: [game, track], query }) => ({ scores: data.scores(game, track, { car: query.get('car'), limit: query.get('limit') }) }),
+    'POST /api/scores/:game/:track': async ({ args: [game, track], body, key }) => {
+      const { id } = store.who(key);
+      limits.score(id);
+      return data.submit(id, game, track, await body(GHOST));
+    },
+    'GET /api/ghosts/:id': ({ args: [id] }) => ({ ghost: data.ghost(id) }),
+
+    'GET /api/maps': () => ({ maps: data.maps() }),
+    'GET /api/maps/:id': ({ args: [id] }) => new Raw(data.map(id)),
+    'PUT /api/maps/:id': async ({ args: [mapId], body, key }) => {
+      const { id } = store.who(key);
+      limits.map(id);
+      return data.saveMap(id, mapId, await body(MAP));
+    },
+
+    'GET /api/pawprints': ({ query }) => ({ pawprints: data.pawprints(query.get('limit')) }),
+    'POST /api/pawprints': async ({ body, ip }) => { limits.paw(ip); return data.addPawprint(await body()); },
   };
+  const table = Object.entries(routes).map(([name, run]) => {
+    const [method, path] = name.split(' ');
+    return { method, run, path: new RegExp(`^${path.replace(/:\w+/g, '([^/]+)')}$`) };
+  });
+  function find(method, path) {
+    for (const r of table) {
+      const m = r.method === method && r.path.exec(path);
+      if (!m) continue;
+      try { return { run: r.run, args: m.slice(1).map(decodeURIComponent) }; } catch { break; }
+    }
+    throw new Fail(404, 'Not found.');
+  }
 
   return createServer(async (req, res) => {
     const headers = { 'content-type': 'application/json', 'cache-control': 'no-store', vary: 'Origin' };
     if (origins.includes(req.headers.origin)) {
       headers['access-control-allow-origin'] = req.headers.origin;
       headers['access-control-allow-headers'] = 'authorization, content-type';
-      headers['access-control-allow-methods'] = 'GET, POST, PATCH';
+      headers['access-control-allow-methods'] = 'GET, POST, PUT, PATCH';
     }
-    const send = (status, data) => { res.writeHead(status, headers); res.end(data && JSON.stringify(data)); };
+    const send = (status, answer) => { res.writeHead(status, headers); res.end(answer instanceof Raw ? answer.json : answer && JSON.stringify(answer)); };
     if (req.method === 'OPTIONS') return send(204);
     try {
-      const route = routes[`${req.method} ${req.url.split('?')[0]}`];
-      if (!route) throw new Fail(404, 'Not found.');
-      send(200, await route({
-        body: () => readJson(req),
+      const [path, search] = req.url.split('?');
+      const { run, args } = find(req.method, path);
+      send(200, await run({
+        args,
+        query: new URLSearchParams(search),
+        body: (max = SMALL) => readJson(req, max),
         key: req.headers.authorization?.replace(/^Bearer /, ''),
         // The server only listens locally, so this header comes from the Cloudflare tunnel.
         ip: req.headers['cf-connecting-ip'] ?? req.socket.remoteAddress,
