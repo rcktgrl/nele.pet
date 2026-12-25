@@ -51,7 +51,9 @@ export function createApp(store, data, { origins }) {
     'POST /api/recovery-code': ({ key }) => ({ recoveryCode: store.newCode(store.who(key).id) }),
     'POST /api/logout': ({ key }) => { store.who(key); store.logout(key); return { ok: true }; },
 
-    'GET /api/scores/:game/:track': ({ args: [game, track], query }) => ({ scores: data.scores(game, track, { car: query.get('car'), limit: query.get('limit') }) }),
+    'GET /api/scores/:game/:track': ({ args: [game, track], query }) => ({ scores: data.scores(game, track, { cars: query.get('cars'), user: query.get('user'), limit: query.get('limit') }) }),
+    'GET /api/scores/:game': ({ args: [game], query }) => ({ scores: data.scoresOf(game, query.get('prefix')) }),
+    'GET /api/score/:id': ({ args: [id] }) => ({ score: data.score(id) }),
     'POST /api/scores/:game/:track': async ({ args: [game, track], body, key }) => {
       const { id } = store.who(key);
       limits.score(id);

@@ -1,7 +1,7 @@
 /* Arcade account smoke test: the login page and the games that use it, in headless Chromium against a local arcade server.
-   Usage: node test/arcade-smoke.mjs [login] [bomber] [f3] [f3guest] [editor] [mesa] [mesaguest]   (all without names; needs "npm ci" here and in server/)
+   Usage: node test/arcade-smoke.mjs [login] [bomber] [f3] [f3guest] [editor] [mesa] [mesaguest] [reborn] [rebornrooms] [unleashed]   (all without names; needs "npm ci" here and in server/)
    ARCADE_SEED=<arcade.db>: start from a copy of that database. Nothing reaches the live server. Screenshots: test-results/arcade */
-/* global GAME */
+/* global GAME, game */
 import { spawn } from 'node:child_process';
 import { copyFile, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -152,7 +152,47 @@ const parts = {
     const rows = await a.evaluate(async () => { const L = Function('return Leaderboard')(); await L.submit('test-event', 63.5, 'rally', 20.1); return { rows: await L.top('test-event', true), me: await L.user() }; });
     assert.equal(rows.rows[0].name, 'Dusty'); assert.equal(rows.rows[0].time, 63.5); assert.equal(rows.rows[0].vehicle, 'rally'); assert.equal(rows.me.name, 'Dusty');
   },
+
+  /* a guest's lap: the car is moved round the track in small steps, the game counts the lap itself */
+  async reborn() {
+    const page = await visitor('reborn guest'); await turbo(page, 'reborn', { 'reborn.plan': JSON.stringify({ mode: 'time' }) });
+    await says(page, '#side', 'No laps yet'); await page.click('#go'); await page.waitForTimeout(2500); // the sounds load
+    const best = await page.evaluate(async () => { game.paused = true; const n = game.ground.t.n; for (let s = game.ground.t.start - 60, k = 0; !game.lap.best && s < 2.2 * n; s += 1, k++) { game.car.place(s, 0, 60); game.advance(1 / 60); if (k % 200 === 0) await new Promise((r) => { setTimeout(r); }); } game.paused = false; return game.lap.best; });
+    assert.ok(best > 20, `no lap was counted: ${best}`);
+    await says(page, '#toast', 'Pick a name in the menu'); await page.keyboard.press('Escape');
+    await page.waitForSelector('#side .ask-name input'); await page.screenshot({ path: join(OUT, 'reborn-ask.png') });
+    await page.click('#side .ask-name input'); await page.keyboard.type('Wanda Wasd'.replace(' ', '')); await page.keyboard.press('Enter');
+    await says(page, '#side .laps .me', 'WandaWasd'); assert.ok(await page.isVisible('#side .ask-name output')); await says(page, '#side', 'who can beat it?'); await page.screenshot({ path: join(OUT, 'reborn-saved.png') });
+    await page.click('#side .laps button'); await page.waitForFunction(() => game.rival && game.ghost, null, { timeout: 15000 });
+    const lap = await page.evaluate(() => game.rival.id), other = await visitor('reborn dared'); await turbo(other, 'reborn', {}, `&car=${await page.evaluate(() => game.def.id)}&lap=${lap}`); await says(other, '#side', 'WandaWasd drove');
+  },
+
+  async rebornrooms() {
+    const [a, b] = await Promise.all([visitor('reborn host'), visitor('reborn joiner')]); await signUp(a, 'HostPaw');
+    await Promise.all([turbo(a, 'reborn', {}), turbo(b, 'reborn', { 'reborn.name': 'Visitor' })]);
+    for (const p of [a, b]) await p.evaluate(() => game.lobby.enter());
+    assert.equal(await a.evaluate(() => game.lobby.name), 'HostPaw'); await a.evaluate(() => game.lobby.create()); await a.waitForFunction(() => game.lobby.room?.code);
+    await b.waitForFunction(() => game.lobby.open.length === 1, null, { timeout: 15000 }); await b.evaluate(() => game.lobby.join(game.lobby.open[0].code));
+    await Promise.all([a, b].map((p) => p.waitForFunction(() => { const q = [...game.lobby.room?.peers.values() ?? []][0]; return q?.direct && q.rtt < 3; }, null, { timeout: 25000 })));
+    assert.deepEqual(await a.evaluate(() => game.lobby.room.list.map((p) => p.name)), ['HostPaw', 'Visitor']);
+    await b.evaluate(() => game.lobby.leave()); await a.waitForFunction(() => !game.lobby.room.peers.size, null, { timeout: 15000 });
+  },
+
+  async unleashed() {
+    const [a, b] = await Promise.all([visitor('unleashed host'), visitor('unleashed joiner')]); await signUp(a, 'HidePaw');
+    await Promise.all([turbo(a, 'unleashed', {}), turbo(b, 'unleashed', { 'reborn.name': 'Seeker' })]);
+    await a.evaluate(() => game.hunt.open()); await says(a, '#hunt', 'You play as HidePaw'); await a.click('#net-new'); await a.waitForSelector('#net-copy');
+    const code = await a.textContent('#hunt .code b'); await b.evaluate(() => game.hunt.open()); await b.fill('#net-code', code); await b.click('#net-join');
+    await says(a, '#hunt .folk', 'Seeker'); await says(b, '#hunt .folk', 'HidePaw'); await a.screenshot({ path: join(OUT, 'unleashed.png') });
+  },
 };
+
+/* Reborn or Unleashed, with the lowest graphics */
+async function turbo(page, which, keep, more = '') {
+  await page.addInitScript((k) => { for (const [n, v] of Object.entries({ 'reborn.quality': '-1', ...k })) localStorage.setItem(n, v); }, keep);
+  await page.goto(`${site.base}/games/turborace-${which}/index.html?gl&q=-1${which === 'reborn' ? '&track=copper' : ''}${more}`);
+  await page.waitForFunction(() => window.game?.ready, null, { timeout: 45000 });
+}
 
 let failed = 0;
 for (const [name, run] of Object.entries(parts)) {

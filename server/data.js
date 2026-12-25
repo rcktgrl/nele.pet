@@ -70,14 +70,30 @@ export function openData(db) {
   }
 
   const api = {
-    scores(game, track, { car, limit } = {}) {
+    // cars: only these (comma-separated). user: only this player's times.
+    scores(game, track, { cars, user, limit } = {}) {
       board(game, track);
+      const wanted = cars ? JSON.stringify(cars.split(',')) : null;
       const n = Math.min(Math.max(Math.trunc(Number(limit)) || 10, 1), 100);
       return q(`select s.id, u.username, s.time_ms timeMs, s.lap_ms lapMs, s.car, s.colour, s.set_at setAt, s.ghost is not null hasGhost
         from scores s join users u on u.id = s.user_id
-        where s.game = ? and s.track = ? and (? is null or s.car = ?)
-        order by s.time_ms, s.set_at limit ?`).all(game, track, car ?? null, car ?? null, n)
+        where s.game = ? and s.track = ? and (? is null or s.car in (select value from json_each(?))) and (? is null or u.username = ?)
+        order by s.time_ms, s.set_at limit ?`).all(game, track, wanted, wanted, user ?? null, user ?? null, n)
         .map((r) => ({ ...r, hasGhost: !!r.hasGhost }));
+    },
+    // One time by its number, for a link to it
+    score(id) {
+      const row = q(`select s.id, s.game, s.track, u.username, s.time_ms timeMs, s.car, s.set_at setAt
+        from scores s join users u on u.id = s.user_id where s.id = ?`).get(Number(id) || 0);
+      if (!row) throw new Fail(404, 'No such time.');
+      return row;
+    },
+    // The times on every track whose name starts like this, such as Reborn's weekly tracks. Last track first.
+    scoresOf(game, prefix) {
+      if (!Object.hasOwn(GAMES, game)) throw new Fail(404, 'No such game.');
+      if (!prefix) throw new Fail(400, 'Which tracks?');
+      return q(`select s.track, u.username, s.time_ms timeMs, s.car, s.set_at setAt from scores s join users u on u.id = s.user_id
+        where s.game = ? and substr(s.track, 1, length(?)) = ? order by s.track desc, s.time_ms limit 1000`).all(game, prefix, prefix);
     },
     ghost(id) {
       const row = q('select ghost from scores where id = ?').get(Number(id) || 0);
