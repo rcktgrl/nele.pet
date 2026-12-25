@@ -1,36 +1,25 @@
 'use strict';
-/* Red Mesa Rally · Multiplayer: Supabase signalling and WebRTC peers */
+/* Red Mesa Rally · Multiplayer: arcade rooms for signalling and WebRTC peers */
 
 /* ---------------- Multiplayer: peer to peer ----------------
-   Drivers meet in a room on the arcade's Supabase realtime channel, which only carries
+   Drivers meet in a room on the arcade server (games/scripts/rooms.js), which only carries
    WebRTC signalling (offers, answers, ICE candidates) and presence. Car state then flows
    straight between browsers over data channels. A peer we can't reach directly (strict NAT,
    no TURN server) gets the same messages relayed over the room channel instead.
-   Who you are comes from the arcade profile: the arcade_user the hub caches on login. */
-const SUPA_URL = 'https://lglcvsptwkqxykapepey.supabase.co';
-const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxnbGN2c3B0d2txeHlrYXBlcGV5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDcwNzQ1NDcsImV4cCI6MjA2MjY1MDU0N30.ci7v2g-5wixuPKnG6wUUO87AsbI1bQ8wzRnHHG9QzIQ';
-const SUPA_ESM = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.5/+esm';
+   Who you are comes from the arcade account (games/scripts/account.js). */
 const MP_MAX = 8, MP_HZ = 20, MP_STALE = 3, MP_EXTRAP = 0.35, MP_PING = 2;
 const MP_ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
 const MP_CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', MP_CODE_LEN = 5;
 const MP_POSE_LEN = 14, MP_AI_LEN = 15, MP_STATE_LEN = 26;
-let supaClient = null;
-async function supa() { if (!supaClient) { const { createClient } = await import(SUPA_ESM); supaClient = createClient(SUPA_URL, SUPA_KEY); } return supaClient; }
+/* the arcade's shared modules; these files are plain scripts, so they load them when needed */
+const arcadeAccount = () => import('../../../scripts/account.js'), arcadeRooms = () => import('../../../scripts/rooms.js');
 const cleanName = (v) => String(v || '').trim().replace(/\s+/g, ' ').slice(0, 24);
 const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const randomId = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
 const mpCode = () => Array.from({ length: MP_CODE_LEN }, () => MP_CODE[Math.floor(Math.random() * MP_CODE.length)]).join('');
 const cleanCode = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, MP_CODE_LEN);
-/* the arcade profile, same shape the hub and the other arcade games use */
 async function arcadeProfile() {
-  try { const c = JSON.parse(localStorage.getItem('arcade_user') || 'null'); if (c && cleanName(c.name)) return { uid: c.user_id ? String(c.user_id) : null, name: cleanName(c.name) }; } catch (e) { /* storage blocked */ }
-  try {
-    const { data } = await (await supa()).auth.getSession();
-    const u = data && data.session && data.session.user; if (!u) return null;
-    const p = { user_id: u.id, name: cleanName((u.user_metadata && u.user_metadata.username) || (u.email || '').split('@')[0] || 'Player'), email: u.email };
-    try { localStorage.setItem('arcade_user', JSON.stringify(p)); } catch (e) { /* storage blocked */ }
-    return { uid: p.user_id, name: p.name };
-  } catch (e) { console.warn('arcade profile', e); return null; }
+  try { const u = (await arcadeAccount()).currentUser(); return u && { uid: u.user_id, name: cleanName(u.name) }; } catch (e) { console.warn('arcade profile', e); return null; }
 }
 const rnd = (v, k = 100) => Math.round(v * k) / k;
 const mpNow = () => performance.now() / 1000;
@@ -193,8 +182,8 @@ class Session {
   get isHost() { return this.active && this.hostId === this.id; }
   async open(code, me) {
     this.code = code; this.me = me; this.t = Date.now();
-    const sb = await supa();
-    const ch = this.ch = sb.channel('redmesa:' + code, { config: { broadcast: { self: false }, presence: { key: this.id } } });
+    const { rooms } = await arcadeRooms();
+    const ch = this.ch = rooms.channel('redmesa:' + code, { config: { broadcast: { self: false }, presence: { key: this.id } } });
     ch.on('presence', { event: 'sync' }, () => this.syncPresence());
     ch.on('broadcast', { event: 'sig' }, ({ payload: p }) => {
       if (!p || p.to !== this.id || !p.data || typeof p.from !== 'string') return;
@@ -289,6 +278,6 @@ class Session {
     for (const p of this.peers.values()) { p.close(); this.g.mpLeft(p, true); }
     this.peers.clear();
     const ch = this.ch; this.ch = null;
-    if (ch) { ch.untrack().catch(() => {}).finally(() => supaClient.removeChannel(ch)); }
+    if (ch) ch.unsubscribe();
   }
 }

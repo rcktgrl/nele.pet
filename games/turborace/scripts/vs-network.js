@@ -1,8 +1,8 @@
 'use strict';
-import { supabase } from './supabase.js';
+import { rooms } from '../../scripts/rooms.js';
 
 /**
- * VsNetwork — real-time racing via Supabase channels.
+ * VsNetwork — real-time racing through the arcade's rooms.
  * Mirrors the Bomber Network class: host-authoritative roster via lobby_state,
  * presence used only for disconnect detection.
  */
@@ -28,7 +28,7 @@ export class VsNetwork {
   async joinRoom(roomCode, playerName, isHost, carIdx = 0, color = null) {
     this.roomCode = roomCode;
 
-    this.channel = supabase.channel(`turborace-vs:${roomCode}`, {
+    this.channel = rooms.channel(`turborace-vs:${roomCode}`, {
       config: {
         broadcast: { self: false },
         presence:  { key: this.myId },

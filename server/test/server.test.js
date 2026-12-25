@@ -98,7 +98,7 @@ test('maps can only be changed by their owner', async () => {
   assert.equal((await call('PUT', '/api/maps/map-1', map, b.key)).status, 403);
   assert.equal((await call('GET', '/api/maps')).maps[0].author, 'Nele');
   assert.equal((await call('GET', '/api/maps/map-1')).name, 'Hills');
-  data.importMap('old', { ...map, id: 'old' }, '2026-06-12T16:42:22+00:00');
+  data.importShared('maps', 'old', { ...map, id: 'old' }, '2026-06-12T16:42:22+00:00');
   assert.equal((await call('PUT', '/api/maps/old', { ...map, id: 'old' }, a.key)).status, 403);
   assert.equal(data.giveOldMaps(store.byName('Nele').id), 1);
   assert.equal((await call('PUT', '/api/maps/old', { ...map, id: 'old' }, a.key)).status, 200);
@@ -123,12 +123,37 @@ test('importing twice adds nothing twice and keeps players without a profile', a
       { user_id: 'o1', username: 'Nele', track_id: '3:x', time_ms: 90000, car_name: 'Viper GT', car_hex: '#ffffff', ghost_data: { frames: [] }, created_at: '2026-03-18T00:38:15+00:00' },
       { user_id: 'o2', username: 'Kikami', track_id: '3:x', time_ms: 95000, created_at: '2026-03-18T00:38:15+00:00' }],
     reborn_laps: [], drive_custom_maps: [{ map_id: 'm', map_data: { id: 'm', name: 'M' }, updated_at: '2026-06-12T16:42:22+00:00' }],
+    turborace_custom_tracks: [{ track_id: 't', track_data: { id: 't', name: 'T', wp: [] }, updated_at: '2026-06-12T16:42:22+00:00' }],
     pawprints: [{ id: 'p', message: 'a: b', created_at: '2025-05-12T12:00:00' }],
   };
   const read = async (t) => tables[t];
-  assert.deepEqual(await importOld(store, data, read), { names: 2, times: 2, maps: 1, pawprints: 1, skipped: [] });
-  assert.deepEqual(await importOld(store, data, read), { names: 0, times: 0, maps: 0, pawprints: 0, skipped: [] });
+  assert.deepEqual(await importOld(store, data, read), { names: 2, times: 2, maps: 1, tracks: 1, pawprints: 1, skipped: [] });
+  assert.deepEqual(await importOld(store, data, read), { names: 0, times: 0, maps: 0, tracks: 0, pawprints: 0, skipped: [] });
   assert.deepEqual(data.scores('turborace', '3:x').map((s) => s.username), ['Nele', 'Kikami']);
   assert.equal(data.pawprints()[0].created_at, '2025-05-12T12:00:00.000Z');
+  stop();
+});
+
+test('tracks are shared like maps, but apart from them', async () => {
+  const { call, stop } = await start();
+  const { key } = await call('POST', '/api/register', { username: 'Nele' });
+  const track = { id: 'custom-1', name: 'Spa', wp: [[0, 0], [1, 0], [1, 1]] };
+  assert.equal((await call('PUT', '/api/maps/custom-1', track, key)).status, 400);
+  assert.equal((await call('PUT', '/api/tracks/custom-1', track, key)).status, 200);
+  assert.equal((await call('PUT', '/api/maps/custom-1', { ...track, nodes: [], roads: [] }, key)).status, 403);
+  assert.equal((await call('GET', '/api/maps')).maps.length, 0);
+  assert.equal((await call('GET', '/api/tracks')).tracks[0].author, 'Nele');
+  assert.deepEqual((await call('GET', '/api/tracks/custom-1')).wp, track.wp);
+  stop();
+});
+
+test('Bomber points add up', async () => {
+  const { call, stop } = await start();
+  const { key } = await call('POST', '/api/register', { username: 'Nele' });
+  assert.equal((await call('POST', '/api/points/bomber', { points: 50 })).status, 401);
+  assert.equal((await call('POST', '/api/points/bomber', { points: -5 }, key)).status, 400);
+  await call('POST', '/api/points/bomber', { points: 50 }, key);
+  assert.equal((await call('POST', '/api/points/bomber', { points: 25 }, key)).total, 75);
+  assert.deepEqual((await call('GET', '/api/points/bomber')).points, [{ username: 'Nele', total: 75 }]);
   stop();
 });

@@ -1,23 +1,5 @@
-import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from './supabase.js';
-
-// ─── Arcade account lookup ────────────────────────────────────────────────────
-async function getArcadeUser() {
-  try {
-    const cached = JSON.parse(localStorage.getItem('arcade_user') || 'null');
-    if (cached?.name) return cached;
-  } catch { /* ignore */ }
-
-  const { data } = await supabase.auth.getSession();
-  const user = data?.session?.user;
-  if (!user) return null;
-
-  const name = user.user_metadata?.username
-    || user.email?.split('@')[0]
-    || 'Player';
-  const arcadeUser = { user_id: user.id, name, email: user.email };
-  localStorage.setItem('arcade_user', JSON.stringify(arcadeUser));
-  return arcadeUser;
-}
+import { currentUser } from '../../scripts/account.js';
+import { rooms } from '../../scripts/rooms.js';
 
 // ─── DOM ──────────────────────────────────────────────────────────────────────
 const $ = id => document.getElementById(id);
@@ -36,42 +18,19 @@ function goToLobby(roomCode, playerName, host = false, isPrivate = false) {
   location.href = `lobby.html?${p}`;
 }
 
-// ─── Stale room cleanup ───────────────────────────────────────────────────────
-// Runs on every home-page load. Any room older than 10 min is considered
-// abandoned (host closed tab, connection dropped, etc.) and deleted.
-// Uses keepalive fetch so it fires even if the page is being torn down.
-function cleanupStaleRooms() {
-  const cutoff = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-  fetch(
-    `${SUPABASE_URL}/rest/v1/bomberman_rooms?created_at=lt.${encodeURIComponent(cutoff)}`,
-    {
-      method: 'DELETE',
-      headers: {
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-        'Prefer': 'return=minimal',
-      },
-      keepalive: true,
-    }
-  ).catch(() => { /* best-effort */ });
-}
-
 // ─── Public rooms list ────────────────────────────────────────────────────────
-async function loadRooms() {
-  const { data, error } = await supabase
-    .from('bomberman_rooms')
-    .select('*')
-    .eq('status', 'waiting')
-    .gte('created_at', new Date(Date.now() - 10 * 60 * 1000).toISOString()) // max 10 min old
-    .order('created_at', { ascending: false })
-    .limit(6);
-
-  if (error) {
-    console.warn('Could not load rooms:', error.message);
-    renderRoomList([]);
-    return;
-  }
-  renderRoomList(data ?? []);
+// Hosts of public rooms put them in the player list of 'bomberman:open' (lobby.js); a room
+// disappears by itself when its host leaves. Other browsers wrote these, so check everything.
+function watchRooms() {
+  const list = rooms.channel('bomberman:open');
+  list.on('presence', { event: 'sync' }, () => {
+    renderRoomList(Object.values(list.presenceState()).flat()
+      .filter(r => /^[A-Z0-9]{4}$/.test(r?.code) && r.status === 'waiting')
+      .map(r => ({ code: r.code, host_name: String(r.host_name).slice(0, 24), player_count: Math.min(4, Math.max(1, Math.trunc(r.player_count) || 1)) }))
+      .slice(0, 6));
+  }).subscribe(status => {
+    if (status === 'CHANNEL_ERROR') renderRoomList([]);
+  });
 }
 
 function renderRoomList(rooms) {
@@ -107,18 +66,11 @@ function escHtml(str) {
   return str.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 }
 
-function subscribeRooms() {
-  supabase
-    .channel('bomberman_rooms_watch')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'bomberman_rooms' }, loadRooms)
-    .subscribe();
-}
-
 // ─── Init ─────────────────────────────────────────────────────────────────────
-(async () => {
+{
   // Detect arcade account
-  const user = await getArcadeUser();
-  if (user?.name) {
+  const user = currentUser();
+  if (user) {
     currentPlayerName = user.name;
     $('account-name').textContent = user.name;
     $('account-display').classList.remove('hidden');
@@ -136,11 +88,8 @@ function subscribeRooms() {
   const inviteRoom = new URLSearchParams(location.search).get('room');
   if (inviteRoom) $('room-code-input').value = inviteRoom.slice(0, 4).toUpperCase();
 
-  // Sweep for abandoned rooms, then load the fresh list
-  cleanupStaleRooms();
-  await loadRooms();
-  subscribeRooms();
-})();
+  watchRooms();
+}
 
 // ─── Buttons ──────────────────────────────────────────────────────────────────
 $('create-btn').addEventListener('click', () => {

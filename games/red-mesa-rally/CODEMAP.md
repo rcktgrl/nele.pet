@@ -242,13 +242,13 @@ Civilian traffic on the public roads
 - TRAFFIC_PLAN:6 · streetTrafficPlan():12 · TRAFFIC_COLORS:21
 - **class Traffic:22** spawn:24 · clear:41 · sleepers:43 · partner:52 · place:54 · uturn:61 · update:62
 
-## js/net/multiplayer.js (294 lines, 18 KB)
-Multiplayer: Supabase signalling and WebRTC peers
+## js/net/multiplayer.js (283 lines, 17 KB)
+Multiplayer: arcade rooms for signalling and WebRTC peers
 
-- SUPA_URL:10 · SUPA_KEY:11 · SUPA_ESM:12 · MP_MAX:13 · MP_HZ:13 · MP_STALE:13 · MP_EXTRAP:13 · MP_PING:13 · MP_ICE:14 · MP_CODE:15 · MP_CODE_LEN:15 · MP_POSE_LEN:16 · MP_AI_LEN:16 · MP_STATE_LEN:16 · supaClient:17 · supa():18 · cleanName:19 · esc:20 · randomId:21 · mpCode:22 · cleanCode:23 · arcadeProfile():25 · rnd:35 · mpNow:36 · packPose():38 · packCar():44 · packAI:51
-- **class Ghost:57** push:64 · live:68 · apply:69 · wheels:91
-- **class Peer:102** stamp:111 · pong:117 · initiator:118 · direct:119 · setInfo:120 · connect:121 · bind:136 · fail:143 · onSignal:147 · send:160 · closePc:165 · close:170 · push:171 · animate:176
-- **class Session:189** list:192 · isHost:193 · open:194 · track:216 · syncPresence:217 · signal:244 · broadcast:245 · sendTo:253 · onMessage:257 · raceOrder:270 · update:271 · leave:287
+- MP_MAX:10 · MP_HZ:10 · MP_STALE:10 · MP_EXTRAP:10 · MP_PING:10 · MP_ICE:11 · MP_CODE:12 · MP_CODE_LEN:12 · MP_POSE_LEN:13 · MP_AI_LEN:13 · MP_STATE_LEN:13 · arcadeAccount:15 · arcadeRooms:15 · cleanName:16 · esc:17 · randomId:18 · mpCode:19 · cleanCode:20 · arcadeProfile():21 · rnd:24 · mpNow:25 · packPose():27 · packCar():33 · packAI:40
+- **class Ghost:46** push:53 · live:57 · apply:58 · wheels:80
+- **class Peer:91** stamp:100 · pong:106 · initiator:107 · direct:108 · setInfo:109 · connect:110 · bind:125 · fail:132 · onSignal:136 · send:149 · closePc:154 · close:159 · push:160 · animate:165
+- **class Session:178** list:181 · isHost:182 · open:183 · track:205 · syncPresence:206 · signal:233 · broadcast:234 · sendTo:242 · onMessage:246 · raceOrder:259 · update:260 · leave:276
 
 ## js/game/game.js (380 lines, 24 KB)
 Game: boot, state, main loop, simulation and rendering
@@ -270,11 +270,11 @@ Game: event screen, starting and ending events, results
 
 - **Game (added):4** typeLabel:5 · openEventScreen:6 · refreshEventStart:20 · launchEvent:26 · closeEventScreen:34 · startEvent:36 · endEvent:94 · nearestSpot:107 · showResults:108 · renderResults:129
 
-## js/race/leaderboard.js (72 lines, 4 KB)
+## js/race/leaderboard.js (67 lines, 3 KB)
 
 
-- LB_TABLE:6 · LB_TOP:6 · LB_EVENT_TOP:6 · LB_FRESH:6 · Leaderboard:8
-- **Game (added):34** onlineRows:35 · eventOnline:39 · resultsOnline:52
+- LB_GAME:5 · LB_TOP:5 · LB_EVENT_TOP:5 · LB_FRESH:5 · Leaderboard:7
+- **Game (added):29** onlineRows:30 · eventOnline:34 · resultsOnline:47
 
 ## js/game/menus.js (111 lines, 7 KB)
 Game: title menu, save slots, story progress and the story intro
@@ -301,4 +301,4 @@ Boot
 
 - GAME:5 · startGame:6
 
-Total: 54 files, 10741 lines.
+Total: 54 files, 10725 lines.

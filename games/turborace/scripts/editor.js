@@ -2,7 +2,7 @@
 import { THREE } from './three.js';
 import { state, scene, camEditor, editorMouse, editorCam } from './state.js';
 import { buildTrack, canPlaceDecorAsset, LATEST_TRACK_GENERATION_VERSION } from './track-gen.js';
-import { supabase } from './supabase.js';
+import { currentUser, loadShared, share } from '../../scripts/account.js';
 import { setupLights } from './lighting.js';
 import { notify } from './notify.js';
 import { stopAudio, stopMusic } from './audio.js';
@@ -18,7 +18,6 @@ import {
 export function getAllTracks(){ return [...state.folderTracks, ...state.editorTracks]; }
 export function getTrackById(id){ return getAllTracks().find(t=>String(t.id)===String(id))||getAllTracks()[0]; }
 
-const CUSTOM_TRACKS_TABLE='turborace_custom_tracks';
 let customTrackSyncAvailable=true;
 
 export function hexNumToCss(n){ return '#'+((n||0)&0xffffff).toString(16).padStart(6,'0'); }
@@ -170,65 +169,24 @@ function mergeTracksById(...groups){
   return out;
 }
 
-function isAuthPolicyError(error){
-  const msg=String(error&&error.message||'').toLowerCase();
-  return error&&(
-    error.code==='42501'||
-    msg.includes('row-level security')||
-    msg.includes('permission denied')||
-    msg.includes('not authenticated')
-  );
-}
-
 export async function syncEditorTracksFromCloud(){
   if(!customTrackSyncAvailable) return;
-  let result=await supabase.from(CUSTOM_TRACKS_TABLE)
-    .select('track_id,track_data,updated_at')
-    .order('updated_at',{ascending:false})
-    .limit(250);
-
-  if(result.error){
-    result=await supabase.from(CUSTOM_TRACKS_TABLE)
-      .select('track_id,track_data')
-      .limit(250);
-  }
-
-  if(result.error){
-    if(isAuthPolicyError(result.error)){
-      console.info('Custom track cloud sync skipped (auth required).');
-      return;
-    }
+  let shared;
+  try{ shared=await loadShared('tracks'); }catch(error){
     customTrackSyncAvailable=false;
-    console.warn('Custom track sync unavailable:',result.error.message||result.error);
+    console.warn('Custom track sync unavailable:',error.message);
     return;
   }
-
-  const cloudTracks=(result.data||[]).map(normaliseCloudTrack).filter(Boolean);
-  state.editorTracks=mergeTracksById(state.editorTracks,cloudTracks);
+  state.editorTracks=mergeTracksById(state.editorTracks,shared.map(normaliseCloudTrack).filter(Boolean));
   persistEditorTracks();
 }
 
 export async function uploadCustomTrack(track){
-  if(!customTrackSyncAvailable||!track||!track.id) return false;
-  const {data:{session}}=await supabase.auth.getSession();
-  if(!session){
-    console.info('Custom track cloud sync skipped (no signed-in user).');
+  if(!track||!track.id||!currentUser()) return false;
+  try{ await share('tracks',track); return true; }catch(error){
+    console.warn('Custom track kept on this computer only:',error.message);
     return false;
   }
-  const {error}=await supabase.from(CUSTOM_TRACKS_TABLE).upsert({
-    track_id:String(track.id),
-    track_data:track
-  },{onConflict:'track_id'});
-  if(error){
-    if(isAuthPolicyError(error)){
-      console.info('Custom track cloud sync blocked by policy; keeping local save.');
-      return false;
-    }
-    console.warn('Failed to sync custom track:',error.message||error);
-    customTrackSyncAvailable=false;
-    return false;
-  }
-  return true;
 }
 
 export function ensureEditorBoot(){ loadEditorTracks(); if(!state.editorTrack){ const first=getAllTracks()[0]; if(first) state.editorTrack=makeEditableTrackFromGameTrack(first); } }

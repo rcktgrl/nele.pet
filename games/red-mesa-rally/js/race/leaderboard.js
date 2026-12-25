@@ -1,39 +1,34 @@
 'use strict';
-/* Red Mesa Rally · Online leaderboard: every arcade driver's best time per event, kept on the arcade's Supabase.
-   Reading is open to everyone; posting needs an arcade sign-in and goes through redmesa_submit_time(),
-   which only ever keeps the faster time (supabase/redmesa_leaderboard_setup.sql). */
+/* Red Mesa Rally · Online leaderboard: every arcade driver's best time per event, kept on the arcade server.
+   Reading is open to everyone; posting needs an arcade account, and the server only ever keeps the faster time. */
 
-const LB_TABLE = 'redmesa_leaderboard', LB_TOP = 10, LB_EVENT_TOP = 5, LB_FRESH = 60000;
+const LB_GAME = 'redmesa', LB_TOP = 10, LB_EVENT_TOP = 5, LB_FRESH = 60000;
 
 const Leaderboard = {
   cache: new Map(), // event id → { at, rows }
   async user() {
-    try { const { data } = await (await supa()).auth.getSession(); return (data && data.session && data.session.user) || null; } catch (e) { return null; }
+    try { return (await arcadeAccount()).currentUser(); } catch (e) { return null; }
   },
   async top(evId, force) {
     const hit = this.cache.get(evId);
     if (!force && hit && performance.now() - hit.at < LB_FRESH) return hit.rows;
-    const { data, error } = await (await supa()).from(LB_TABLE).select('user_id,username,vehicle,time_ms')
-      .eq('event_id', evId).order('time_ms', { ascending: true }).order('updated_at', { ascending: true }).limit(LB_TOP);
-    if (error) throw error;
-    const rows = (data || []).map((r) => ({ uid: String(r.user_id || ''), name: cleanName(r.username) || 'Player', vehicle: VEHICLES[r.vehicle] ? r.vehicle : null, time: Math.max(0, Number(r.time_ms) || 0) / 1000 }));
+    const scores = await (await arcadeAccount()).loadScores(LB_GAME, evId, LB_TOP);
+    const rows = scores.map((r) => ({ name: cleanName(r.username) || 'Player', vehicle: VEHICLES[r.car] ? r.car : null, time: r.timeMs / 1000 }));
     this.cache.set(evId, { at: performance.now(), rows });
     return rows;
   },
   async submit(evId, time, vehicle, bestLap) {
-    const { data, error } = await (await supa()).rpc('redmesa_submit_time', {
-      p_event_id: evId, p_time_ms: Math.round(time * 1000), p_vehicle: vehicle,
-      p_best_lap_ms: isFinite(bestLap) && bestLap > 0 ? Math.round(bestLap * 1000) : null,
+    const { improved, bestMs, rank } = await (await arcadeAccount()).submitScore(LB_GAME, evId, {
+      timeMs: Math.round(time * 1000), car: vehicle, lapMs: isFinite(bestLap) && bestLap > 0 ? Math.round(bestLap * 1000) : null,
     });
-    if (error) throw error;
     this.cache.delete(evId);
-    return { improved: !!(data && data.improved), best: Number(data && data.best_ms) / 1000, rank: Number(data && data.rank) || 0 };
+    return { improved, best: bestMs / 1000, rank };
   },
 };
 
 Object.assign(Game.prototype, {
-  onlineRows(rows, uid) {
-    return rows.map((r, i) => `<tr class="${uid && r.uid === uid ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.name)}</td><td class="muted">${r.vehicle ? VEHICLES[r.vehicle].name : ''}</td><td class="t">${fmtTime(r.time)}</td></tr>`).join('');
+  onlineRows(rows, me) {
+    return rows.map((r, i) => `<tr class="${me && r.name === me.name ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.name)}</td><td class="muted">${r.vehicle ? VEHICLES[r.vehicle].name : ''}</td><td class="t">${fmtTime(r.time)}</td></tr>`).join('');
   },
   /* the event screen: the online top few before you start */
   async eventOnline(ev) {
@@ -42,7 +37,7 @@ Object.assign(Game.prototype, {
     try {
       const [rows, user] = await Promise.all([Leaderboard.top(ev.id), Leaderboard.user()]);
       if (tok !== this.lbTok) return;
-      el.innerHTML = rows.length ? this.onlineRows(rows.slice(0, LB_EVENT_TOP), user && user.id) : '<tr><td class="muted">No online times yet. Set the first one.</td></tr>';
+      el.innerHTML = rows.length ? this.onlineRows(rows.slice(0, LB_EVENT_TOP), user) : '<tr><td class="muted">No online times yet. Set the first one.</td></tr>';
     } catch (e) {
       console.warn('leaderboard', e);
       if (tok === this.lbTok) el.innerHTML = '<tr><td class="muted">Online leaderboard unavailable</td></tr>';
@@ -62,7 +57,7 @@ Object.assign(Game.prototype, {
       }
       const rows = await Leaderboard.top(ev.id, true);
       if (tok !== this.lbTok) return;
-      el.innerHTML = this.onlineRows(rows, user && user.id);
+      el.innerHTML = this.onlineRows(rows, user);
       note.innerHTML = msg || (rows.length ? '' : 'No online times yet.');
     } catch (e) {
       console.warn('leaderboard', e);

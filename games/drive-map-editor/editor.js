@@ -1,5 +1,5 @@
 'use strict';
-import { supabase } from './supabase.js';
+import { loadShared, share } from '../scripts/account.js';
 
 // ════════════════════════════════════════════════════════════════
 //  DRIVE MAP EDITOR
@@ -631,20 +631,12 @@ function duplicateCurrentMap() {
 }
 
 // ── Cloud sync ─────────────────────────────────────────────────
-const CLOUD_TABLE = 'drive_custom_maps';
-let _cloudOk = true;
-
 async function publishMapToCloud() {
   if (!map) { notify('NO MAP TO PUBLISH'); return; }
   const btn = document.getElementById('btnPublish');
   if (btn) { btn.disabled = true; btn.textContent = 'PUBLISHING…'; }
   try {
-    const payload = { ...JSON.parse(JSON.stringify(map)), updatedAt: new Date().toISOString() };
-    const { error } = await supabase.from(CLOUD_TABLE).upsert(
-      { map_id: map.id, map_data: payload },
-      { onConflict: 'map_id' }
-    );
-    if (error) throw error;
+    await share('maps', map);
     notify('MAP PUBLISHED ONLINE');
     if (btn) {
       btn.textContent = '✓ PUBLISHED';
@@ -657,17 +649,10 @@ async function publishMapToCloud() {
 }
 
 async function loadMapsFromCloud() {
-  if (!_cloudOk) { notify('CLOUD SYNC UNAVAILABLE'); return; }
   const btn = document.getElementById('btnLoadOnline');
   if (btn) { btn.disabled = true; btn.textContent = 'LOADING…'; }
   try {
-    const { data, error } = await supabase.from(CLOUD_TABLE)
-      .select('map_id,map_data,updated_at')
-      .order('updated_at', { ascending: false })
-      .limit(100);
-    if (error) { _cloudOk = false; throw error; }
-    const incoming = (data || [])
-      .map(r => r.map_data)
+    const incoming = (await loadShared('maps'))
       .filter(m => m && m.id && Array.isArray(m.nodes) && Array.isArray(m.roads));
     for (const online of incoming) {
       const idx = maps.findIndex(m => m.id === online.id);

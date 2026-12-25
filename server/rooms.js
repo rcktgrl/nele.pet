@@ -9,7 +9,7 @@ import { WebSocketServer } from 'ws';
 const ROOM = /^[A-Za-z0-9_.:-]{1,100}$/;
 const KEY = /^[A-Za-z0-9_-]{1,64}$/;
 
-export function attachRooms(server, { origins, maxPlayers = 32, maxSockets = 500, maxPerAddress = 40, perSecond = 200, beat = 30000 }) {
+export function attachRooms(server, { origins, maxPlayers = 32, maxLooking = 200, maxSockets = 500, maxPerAddress = 40, perSecond = 200, beat = 30000 }) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 512 * 1024, perMessageDeflate: false });
   const rooms = new Map(); // room name -> Map(key -> socket)
   const perAddress = new Map();
@@ -29,7 +29,8 @@ export function attachRooms(server, { origins, maxPlayers = 32, maxSockets = 500
     const before = room.get(key);
     // Everyone in the room can see a key, so only the secret lets a player come back as themselves.
     if (before && before.secret !== secret) return ws.close(4004, 'someone else has that id');
-    if (!before && room.size >= maxPlayers) return ws.close(4003, 'room full');
+    // Everyone who looks at a game's list of open rooms sits in its '<game>:open' room.
+    if (!before && room.size >= (name.endsWith(':open') ? maxLooking : maxPlayers)) return ws.close(4003, 'room full');
     ws.secret = secret;
     ws.entry = before?.entry ?? null; // a player who reconnects keeps their place in the list
     room.set(key, ws);

@@ -1,7 +1,7 @@
 'use strict';
 import { THREE } from './three.js';
 import { scene, state } from './state.js';
-import { supabase } from './supabase.js';
+import { loadShared } from '../../scripts/account.js';
 
 // ═══════════════════════════════════════════════════════
 //  CUSTOM FREE-RIDE MAP — 3-D rendering + cloud sync
@@ -9,7 +9,6 @@ import { supabase } from './supabase.js';
 //  a Three.js scene and provides physics bounds.
 // ═══════════════════════════════════════════════════════
 
-const DRIVE_MAPS_TABLE = 'drive_custom_maps';
 const ROAD_COLORS_3D = {
   highway: 0x34344a,
   street:  0x2a2838,
@@ -30,17 +29,13 @@ let _dmSyncOk = true;
 
 export async function syncDriveMapsFromCloud() {
   if (!_dmSyncOk) return;
-  const { data, error } = await supabase.from(DRIVE_MAPS_TABLE)
-    .select('map_id,map_data,updated_at')
-    .order('updated_at', { ascending: false })
-    .limit(100);
-  if (error) {
+  let maps;
+  try { maps = await loadShared('maps'); } catch (error) {
     _dmSyncOk = false;
-    console.warn('Drive map cloud sync failed:', error.message || error);
+    console.warn('Drive map cloud sync failed:', error.message);
     return;
   }
-  state.driveMaps = (data || [])
-    .map(r => r.map_data)
+  state.driveMaps = maps
     .filter(m => m && m.id && Array.isArray(m.nodes) && Array.isArray(m.roads));
 }
 

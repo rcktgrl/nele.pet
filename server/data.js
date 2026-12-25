@@ -10,7 +10,14 @@ export const GAMES = {
 };
 const MAX_GHOST = 400000;
 const MAX_MAP = 4000000;
-const MAPS_PER_PLAYER = 40;
+const MAPS_PER_PLAYER = 40; // of each kind
+// What players share: free-drive maps (map editor) and F3 Racing tracks. Both are kept as the game made them.
+const SHARED = {
+  maps: { what: 'map', valid: (m) => Array.isArray(m.nodes) && Array.isArray(m.roads) },
+  tracks: { what: 'track', valid: (t) => Array.isArray(t.wp) && t.wp.length > 2 },
+};
+const POINT_GAMES = ['bomber'];
+const MAX_POINTS = 100000; // from one round
 
 // Some games put these texts straight into HTML, so markup characters never get in.
 const text = (v, max) => (typeof v === 'string' ? v.replace(/[<>&"'`]|\p{Cc}/gu, '').trim().slice(0, max) : '') || null;
@@ -38,7 +45,14 @@ export function openData(db) {
       user_id text references users(id) on delete set null,   -- null: from before maps had owners
       name text,
       data text not null,
-      updated_at text not null
+      updated_at text not null,
+      kind text not null default 'maps'
+    );
+    create table if not exists points (
+      game text not null,
+      user_id text not null references users(id) on delete cascade,
+      total integer not null,
+      primary key (game, user_id)
     );
     create table if not exists pawprints (
       id text primary key,
@@ -46,6 +60,8 @@ export function openData(db) {
       created_at text not null
     );`);
   const q = (sql) => db.prepare(sql);
+  // Databases from before tracks were shared too
+  if (!q("select 1 from pragma_table_info('maps') where name = 'kind'").get()) db.exec("alter table maps add column kind text not null default 'maps'");
 
   function board(game, track) {
     if (!Object.hasOwn(GAMES, game)) throw new Fail(404, 'No such game.');
@@ -88,28 +104,42 @@ export function openData(db) {
       return { improved: changes > 0, bestMs: best, rank: faster + 1 };
     },
 
-    maps() {
+    // kind: 'maps' or 'tracks'
+    shared(kind) {
       return q(`select m.id, m.name, u.username author, m.updated_at updatedAt, length(m.data) size
-        from maps m left join users u on u.id = m.user_id order by m.updated_at desc limit 200`).all();
+        from maps m left join users u on u.id = m.user_id where m.kind = ? order by m.updated_at desc limit 200`).all(kind);
     },
-    map(id) {
-      const row = q('select data from maps where id = ?').get(id);
-      if (!row) throw new Fail(404, 'No such map.');
+    sharedOne(kind, id) {
+      const row = q('select data from maps where kind = ? and id = ?').get(kind, id);
+      if (!row) throw new Fail(404, `No such ${SHARED[kind].what}.`);
       return row.data;
     },
-    saveMap(userId, id, map) {
-      if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || map?.id !== id || !Array.isArray(map.nodes) || !Array.isArray(map.roads)) throw new Fail(400, 'Not a valid map.');
-      const old = q('select user_id from maps where id = ?').get(id);
-      if (old && old.user_id !== userId) throw new Fail(403, 'That map belongs to someone else. Duplicate it to publish your own.');
-      if (!old && q('select count(*) n from maps where user_id = ?').get(userId).n >= MAPS_PER_PLAYER) throw new Fail(403, `You already have ${MAPS_PER_PLAYER} maps online.`);
+    share(userId, kind, id, map) {
+      const { what, valid } = SHARED[kind];
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || map?.id !== id || !valid(map)) throw new Fail(400, `Not a valid ${what}.`);
+      const old = q('select user_id, kind from maps where id = ?').get(id);
+      if (old && (old.user_id !== userId || old.kind !== kind)) throw new Fail(403, `That ${what} belongs to someone else. Duplicate it to publish your own.`);
+      if (!old && q('select count(*) n from maps where kind = ? and user_id = ?').get(kind, userId).n >= MAPS_PER_PLAYER) throw new Fail(403, `You already have ${MAPS_PER_PLAYER} ${kind} online.`);
       const updatedAt = new Date().toISOString();
       const name = text(map.name, 60);
-      const data = JSON.stringify({ ...map, name: name ?? 'New Map', desc: text(map.desc, 300) ?? '', updatedAt });
-      if (data.length > MAX_MAP) throw new Fail(413, 'That map is too big.');
-      q(`insert into maps (id, user_id, name, data, updated_at) values (?, ?, ?, ?, ?)
+      const data = JSON.stringify({ ...map, name: name ?? `New ${what}`, desc: text(map.desc, 300) ?? '', updatedAt });
+      if (data.length > MAX_MAP) throw new Fail(413, `That ${what} is too big.`);
+      q(`insert into maps (kind, id, user_id, name, data, updated_at) values (?, ?, ?, ?, ?, ?)
         on conflict (id) do update set name = excluded.name, data = excluded.data, updated_at = excluded.updated_at`)
-        .run(id, userId, name, data, updatedAt);
+        .run(kind, id, userId, name, data, updatedAt);
       return { id, updatedAt };
+    },
+
+    // Games that add up points over all rounds
+    points(game) {
+      if (!POINT_GAMES.includes(game)) throw new Fail(404, 'No such game.');
+      return q('select u.username, p.total from points p join users u on u.id = p.user_id where p.game = ? order by p.total desc limit 10').all(game);
+    },
+    addPoints(userId, game, points) {
+      if (!POINT_GAMES.includes(game)) throw new Fail(404, 'No such game.');
+      if (whole(points, 1, MAX_POINTS) === null) throw new Fail(400, 'Not a believable score.');
+      return q(`insert into points (game, user_id, total) values (?, ?, ?)
+        on conflict (game, user_id) do update set total = total + excluded.total returning total`).get(game, userId, points);
     },
 
     // No visitor addresses here, on purpose.
@@ -129,10 +159,10 @@ export function openData(db) {
     // For admin.js
     removePawprint: (id) => q('delete from pawprints where id = ?').run(id).changes > 0,
     giveOldMaps: (userId) => q('update maps set user_id = ? where user_id is null').run(userId).changes,
-    importMap(id, map, updatedAt) {
-      return q(`insert into maps (id, name, data, updated_at) values (?, ?, ?, ?)
+    importShared(kind, id, map, updatedAt) {
+      return q(`insert into maps (kind, id, name, data, updated_at) values (?, ?, ?, ?, ?)
         on conflict (id) do update set name = excluded.name, data = excluded.data, updated_at = excluded.updated_at
-        where excluded.updated_at > maps.updated_at`).run(id, text(map.name, 60), JSON.stringify(map), new Date(updatedAt).toISOString()).changes;
+        where excluded.updated_at > maps.updated_at and maps.user_id is null`).run(kind, id, text(map.name, 60), JSON.stringify(map), new Date(updatedAt).toISOString()).changes;
     },
     // Old guestbook times carry no zone; they are UTC.
     importPawprint(id, message, createdAt) {

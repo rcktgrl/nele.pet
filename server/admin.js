@@ -1,6 +1,6 @@
-// node admin.js import             copy names, times, maps and pawprints from Supabase (safe to run again)
+// node admin.js import             copy names, times, maps, tracks and pawprints from Supabase (safe to run again)
 // node admin.js reset <username>   new recovery code for someone locked out; signs out their devices
-// node admin.js old-maps <username>  make this player the owner of the maps from before maps had owners
+// node admin.js old-maps <username>  make this player the owner of the maps and tracks from before those had owners
 // node admin.js unpaw <id>         remove a pawprint from the guestbook
 import { join } from 'node:path';
 import { openStore } from './db.js';
@@ -19,7 +19,7 @@ if (command === 'import') {
 } else if (command === 'reset' && arg) {
   console.log(`New recovery code for ${arg}: ${store.resetCode(arg)}`);
 } else if (command === 'old-maps' && arg) {
-  console.log(`${data.giveOldMaps(store.byName(arg).id)} maps now belong to ${arg}`);
+  console.log(`${data.giveOldMaps(store.byName(arg).id)} maps and tracks now belong to ${arg}`);
 } else if (command === 'unpaw' && arg) {
   console.log(data.removePawprint(arg) ? 'removed' : 'no such pawprint');
 } else {

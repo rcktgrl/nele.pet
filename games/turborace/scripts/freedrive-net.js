@@ -1,8 +1,8 @@
 'use strict';
-import { supabase } from './supabase.js';
+import { rooms } from '../../scripts/rooms.js';
 
 /**
- * FreeDriveNetwork — drop-in open-world multiplayer via Supabase channels.
+ * FreeDriveNetwork — drop-in open-world multiplayer through the arcade's rooms.
  *
  * Unlike VS mode there is no lobby, no host and no room code: everyone who
  * enables Online shares one persistent island channel. Presence is the
@@ -20,7 +20,7 @@ export class FreeDriveNetwork {
   }
 
   async join(worldId, name, carIdx, color) {
-    this.channel = supabase.channel(`turborace-freedrive:${worldId}`, {
+    this.channel = rooms.channel(`turborace-freedrive:${worldId}`, {
       config: {
         broadcast: { self: false },
         presence:  { key: this.myId },
