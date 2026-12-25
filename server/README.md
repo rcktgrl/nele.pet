@@ -1,4 +1,4 @@
-# Arcade server (accounts, best times, maps, guestbook)
+# Arcade server (accounts, best times, maps, guestbook, online rooms)
 
 Live at https://arcade.nele.pet. It replaces Supabase step by step. **The games and the guestbook do not use it yet.**
 
@@ -19,11 +19,12 @@ Then, as cooky:
 
     git clone --depth 1 --filter=blob:none --sparse https://github.com/rcktgrl/nele.pet ~/nele-arcade
     cd ~/nele-arcade && git sparse-checkout set --no-cone '/server/'
+    (cd server && npm ci)
     cp server/nele-arcade.service ~/.config/systemd/user/
     systemctl --user daemon-reload && systemctl --user enable --now nele-arcade
     curl http://127.0.0.1:8096/api/health
 
-This fetches only `server/`; the whole site is about 500 MB. Update: `git pull`, then `systemctl --user restart nele-arcade`.
+This fetches only `server/`; the whole site is about 500 MB. Update: `git pull`, `npm ci` in `server/`, then `systemctl --user restart nele-arcade`.
 
 In the Cloudflare dashboard, add the public hostname `arcade.nele.pet` -> `http://127.0.0.1:8096` to the tunnel (`vostok-tunnel`).
 
@@ -48,6 +49,14 @@ JSON. Signed-in calls send `Authorization: Bearer <device key>`.
 | `POST /api/pawprints` | `name`, `message` | the pawprint |
 
 Games: `turborace` and `redmesa` keep one time per track, `reborn` one per track and car. New games go in `GAMES` in `data.js`.
+
+## Online rooms
+`rooms.js` passes messages between the players in a room over WebSocket and keeps the list of who is there. Nothing is stored. Games use `games/scripts/rooms.js`, which answers to the same calls as a Supabase channel:
+
+    import { rooms } from '../../scripts/rooms.js';
+    const channel = rooms.channel('bomberman:ABCD', { config: { presence: { key: myId } } });
+
+Limits: 32 players per room, 200 messages per second per player, 512 KB per message.
 
 ## For the owner
 Run in `~/nele-arcade/server` with `~/.local/node/bin/node`:
