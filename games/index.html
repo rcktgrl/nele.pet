@@ -6,9 +6,10 @@
   <title>Arcade</title>
   <link rel="icon" type="image/x-icon" href="../assets/icons/favicon.ico">
   <link rel="stylesheet" href="../styles/base.css">
-  <link rel="stylesheet" href="../styles/pages.css?v=2">
+  <link rel="stylesheet" href="../styles/pages.css?v=3">
   <script type="module" src="./scripts/arcade.js?v=4" defer></script>
   <script type="module" src="./scripts/game-versions.js"></script>
+  <script type="module" src="./scripts/popular.js"></script>
 </head>
 <body class="arcade">
   <header class="top">
@@ -30,17 +31,19 @@
       </div>
     </div>
     <section class="games" aria-label="Arcade game list">
-      <article class="game game--reborn">
-        <a class="game__pic" href="./turborace-reborn/index.html" tabindex="-1" aria-hidden="true"><img src="./thumbs/reborn.webp" width="960" height="540" alt=""></a>
-        <h2>Turbo Race: Reborn <em id="trr-version"></em></h2>
-        <p>The first Turbo Race, rebuilt from nothing: Spa, Monza, Monaco, Zandvoort and three originals, four very different cars and real tyre physics. Race the computer, race up to eight people online, share one screen between four, or chase the ghost of the fastest lap. Needs a computer with a good graphics card; keyboard or gamepad.</p>
-        <a class="link-button" href="./turborace-reborn/index.html">Play</a>
-      </article>
+      <!-- The two newest games come first and stay there. The rest is sorted by plays (scripts/popular.js);
+           this order counts until the numbers arrive, and between equals. -->
       <article class="game game--unleashed">
         <a class="game__pic" href="./turborace-unleashed/index.html" tabindex="-1" aria-hidden="true"><img src="./thumbs/unleashed.webp" width="960" height="540" alt=""></a>
         <h2>Turbo Race: Unleashed <em id="tru-version"></em></h2>
         <p>Drive wherever you like on a map of Germany that keeps growing. So far: all of northern Hesse with Göttingen and Hann. Münden on one connected map, with the real streets, bridges and railways, trains and buses that take you further, 120 sights to find, and hide and seek, alone or online. Early version. Needs a computer with a good graphics card; keyboard or gamepad.</p>
         <a class="link-button" href="./turborace-unleashed/index.html">Play</a>
+      </article>
+      <article class="game game--reborn">
+        <a class="game__pic" href="./turborace-reborn/index.html" tabindex="-1" aria-hidden="true"><img src="./thumbs/reborn.webp" width="960" height="540" alt=""></a>
+        <h2>Turbo Race: Reborn <em id="trr-version"></em></h2>
+        <p>The first Turbo Race, rebuilt from nothing: Spa, Monza, Monaco, Zandvoort and three originals, four very different cars and real tyre physics. Race the computer, race up to eight people online, share one screen between four, or chase the ghost of the fastest lap. Needs a computer with a good graphics card; keyboard or gamepad.</p>
+        <a class="link-button" href="./turborace-reborn/index.html">Play</a>
       </article>
       <article class="game game--f3">
         <a class="game__pic" href="./turborace/index.html" tabindex="-1" aria-hidden="true"><img src="./thumbs/f3.webp" width="960" height="540" alt=""></a>
@@ -48,23 +51,17 @@
         <p>Arcade 3D racing with leaderboard support.</p>
         <a class="link-button" href="./turborace/index.html">Play</a>
       </article>
-      <article class="game game--turbo2">
-        <a class="game__pic" href="./turborace2/index.html" tabindex="-1" aria-hidden="true"><img src="./thumbs/turbo2.webp" width="960" height="540" alt=""></a>
-        <h2>Turbo Race 2 <em>(alpha)</em></h2>
-        <p>Early driving test for the Turbo Race 2 rebuild: one car, one circuit, real suspension and tyre physics. Keyboard or gamepad. No AI, no racing, no progression yet.</p>
-        <a class="link-button" href="./turborace2/index.html">Play</a>
-      </article>
       <article class="game game--mesa">
         <a class="game__pic" href="./red-mesa-rally/index.html" tabindex="-1" aria-hidden="true"><img src="./thumbs/mesa.webp" width="960" height="540" alt=""></a>
         <h2>Red Mesa Rally <em id="rmr-version"></em></h2>
         <p>Open-world desert rally: play the voiced story across the mesa, the Interstate, the harbour, the back roads and the Calder Metro under downtown, free roam with all 13 events unlocked, or host a peer-to-peer session and race your friends. Keyboard, gamepad or touch.</p>
         <a class="link-button" href="./red-mesa-rally/index.html">Play</a>
       </article>
-      <article class="game game--ai">
-        <a class="game__pic" href="./ai-trainer/index.html" tabindex="-1" aria-hidden="true"><img src="./thumbs/ai.webp" width="960" height="540" alt=""></a>
-        <h2>AI Trainer</h2>
-        <p>Train a neural network driver with reinforcement learning. Simulation runs on a separate thread for maximum speed.</p>
-        <a class="link-button" href="./ai-trainer/index.html">Play</a>
+      <article class="game game--bomber">
+        <a class="game__pic" href="./bomberman/index.html" tabindex="-1" aria-hidden="true"><img src="./thumbs/bomber.webp" width="960" height="540" alt=""></a>
+        <h2>Bomber</h2>
+        <p>Online multiplayer Bomberman-style game. Drop bombs, dodge explosions, outlast everyone.</p>
+        <a class="link-button" href="./bomberman/index.html">Play</a>
       </article>
       <article class="game game--fusion">
         <a class="game__pic" href="./fusion-towerdefense/index.html" tabindex="-1" aria-hidden="true"><img src="./thumbs/fusion.webp" width="960" height="540" alt=""></a>
@@ -72,11 +69,17 @@
         <p>Neon tower defense with fusion research and progression.</p>
         <a class="link-button" href="./fusion-towerdefense/index.html">Play</a>
       </article>
-      <article class="game game--bomber">
-        <a class="game__pic" href="./bomberman/index.html" tabindex="-1" aria-hidden="true"><img src="./thumbs/bomber.webp" width="960" height="540" alt=""></a>
-        <h2>Bomber</h2>
-        <p>Online multiplayer Bomberman-style game. Drop bombs, dodge explosions, outlast everyone.</p>
-        <a class="link-button" href="./bomberman/index.html">Play</a>
+      <article class="game game--ai">
+        <a class="game__pic" href="./ai-trainer/index.html" tabindex="-1" aria-hidden="true"><img src="./thumbs/ai.webp" width="960" height="540" alt=""></a>
+        <h2>AI Trainer</h2>
+        <p>Train a neural network driver with reinforcement learning. Simulation runs on a separate thread for maximum speed.</p>
+        <a class="link-button" href="./ai-trainer/index.html">Play</a>
+      </article>
+      <article class="game game--turbo2">
+        <a class="game__pic" href="./turborace2/index.html" tabindex="-1" aria-hidden="true"><img src="./thumbs/turbo2.webp" width="960" height="540" alt=""></a>
+        <h2>Turbo Race 2 <em>(alpha)</em></h2>
+        <p>Early driving test for the Turbo Race 2 rebuild: one car, one circuit, real suspension and tyre physics. Keyboard or gamepad. No AI, no racing, no progression yet.</p>
+        <a class="link-button" href="./turborace2/index.html">Play</a>
       </article>
       <article class="game game--editor">
         <a class="game__pic" href="./drive-map-editor/index.html" tabindex="-1" aria-hidden="true"><img src="./thumbs/editor.webp" width="960" height="540" alt=""></a>

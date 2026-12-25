@@ -41,12 +41,8 @@ a { color: var(--pink); }
 .arcade .top { position: relative; z-index: 50; padding-bottom: 14px; } /* stays usable above the login window */
 .user-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; }
 .user-pill { font-weight: 700; overflow-wrap: anywhere; }
-.games { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(40px, 4vw, 60px) clamp(20px, 2.4vw, 36px); padding: clamp(28px, 4vw, 60px) var(--side) clamp(52px, 7vw, 104px); }
-.game { grid-column: span 2; display: flex; flex-direction: column; align-items: flex-start; }
-:is(.game--mesa, .game--reborn) { order: -1; grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 0 clamp(20px, 3vw, 48px); align-content: center; }
-:is(.game--mesa, .game--reborn) .game__pic { grid-row: 1 / span 5; margin: 0; }
-.game:is(.game--mesa, .game--reborn) h2 { align-self: end; font-size: clamp(32px, 3.6vw, 52px); }
-:is(.game--mesa, .game--reborn) .link-button { align-self: start; justify-self: start; }
+.games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 4vw, 60px) clamp(20px, 2.4vw, 36px); padding: clamp(28px, 4vw, 60px) var(--side) clamp(52px, 7vw, 104px); }
+.game { display: flex; flex-direction: column; align-items: flex-start; }
 .game__pic { display: block; width: 100%; margin-bottom: 18px; border-radius: 14px; overflow: hidden; }
 .game__pic img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .game:hover .game__pic { outline: 4px solid var(--pink); }
@@ -80,7 +76,6 @@ a { color: var(--pink); }
 .pic { display: grid; place-items: center; min-height: 100vh; padding: 24px; background: var(--plum); }
 .pic img { border-radius: 14px; max-width: min(100%, 760px); }
 
-@media (max-width: 1000px) { .game { grid-column: span 3; } }
 @media (max-width: 760px) {
   .posts > div { grid-template-columns: minmax(0, 1fr); padding: 24px 0; }
   .posts p { grid-column: 1; font-size: 18px; }
@@ -88,9 +83,6 @@ a { color: var(--pink); }
   .intro p { font-size: 19px; }
   .sheet section { font-size: 19px; }
   .games { grid-template-columns: minmax(0, 1fr); }
-  .game, .game--mesa, .game--reborn { grid-column: 1; display: flex; }
-  .game--mesa .game__pic { margin-bottom: 18px; }
-  .game:is(.game--mesa, .game--reborn) h2 { align-self: start; font-size: 32px; }
   .gallery-grid__item { flex-basis: 100%; max-width: none; }
   .lightbox__bar { flex-wrap: wrap; }
   .lightbox__bar p { flex: 1 0 100%; }

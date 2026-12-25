@@ -30,7 +30,7 @@ async function readJson(req, max) {
 }
 
 export function createApp(store, data, { origins }) {
-  const limits = { register: limiter(10), recover: limiter(20), paw: limiter(10), score: limiter(200), map: limiter(60) };
+  const limits = { register: limiter(10), recover: limiter(20), paw: limiter(10), score: limiter(200), map: limiter(60), play: limiter(60) };
 
   const sharedRoutes = (kind) => ({
     [`GET /api/${kind}`]: () => ({ [kind]: data.shared(kind) }),
@@ -68,6 +68,9 @@ export function createApp(store, data, { origins }) {
       limits.score(id);
       return data.addPoints(id, game, (await body()).points);
     },
+
+    'GET /api/plays': () => ({ plays: data.plays() }),
+    'POST /api/plays/:game': ({ args: [game], ip }) => { limits.play(ip); return data.addPlay(game); },
 
     'GET /api/pawprints': ({ query }) => ({ pawprints: data.pawprints(query.get('limit')) }),
     'POST /api/pawprints': async ({ body, ip }) => { limits.paw(ip); return data.addPawprint(await body()); },
