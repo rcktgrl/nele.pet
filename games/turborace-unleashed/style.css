@@ -48,7 +48,7 @@ label { font-size: 15px; } #keys { color: #b4bac2; font-size: 14px; margin-top: 
 #prompts { position: fixed; right: 36px; bottom: 24px; z-index: 3; gap: 20px; background: #0d0f12e6; padding: 10px 16px; font-size: 16px; color: #f4f1ea; } #prompts span { display: inline-flex; align-items: center; gap: 6px; } #veil, #pick > div { scrollbar-color: #59616b #0d0f12; }
 #set .ends { position: sticky; bottom: -24px; background: #0d0f12; padding: 14px 0 20px; margin: 0; z-index: 1; } #set :is(select, input) { scroll-margin: 90px 0 120px; } #set label:has(+ :focus-visible) { color: #ffb21a; }
 #paint button:focus-visible { box-shadow: 0 0 0 3px #0d0f12, 0 0 0 9px #ffb21a; } #nav .found button:focus { background: #f4f1ea; color: #14161a; } #nav .found button:focus small { color: #454b54; }
-#atlas p.pictured { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 22px; font-size: 16px; animation: none; } #atlas p span { display: inline-flex; align-items: center; gap: 6px; } #board .glyph { vertical-align: middle; margin: -4px 2px; }
+#atlas p.pictured { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 22px; font-size: 16px; animation: none; } #atlas p span { display: inline-flex; align-items: center; gap: 6px; } #hunt-hud .glyph, #call .glyph, #photo .glyph, #toast .glyph { width: 1.7em; height: 1.7em; vertical-align: middle; margin: -.3em .1em; } #board .glyph { vertical-align: middle; margin: -4px 2px; }
 #start { display: inline-flex; align-items: baseline; gap: 12px; } #start small { font-size: 13px; color: #b4bac2; } #start-at { font-size: 15px; }
 #start-at + #start { margin-left: 6px; }
 /* driving a train */
