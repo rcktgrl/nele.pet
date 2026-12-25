@@ -1,0 +1,144 @@
+// What players make: best times (with ghosts), custom maps and guestbook pawprints.
+import { randomUUID } from 'node:crypto';
+import { Fail } from './db.js';
+
+// perCar: one best time per car instead of one per track. min/max: believable times in ms.
+export const GAMES = {
+  turborace: { perCar: false, min: 5000, max: 3600000 },
+  reborn: { perCar: true, min: 20000, max: 1200000 },
+  redmesa: { perCar: false, min: 5000, max: 3600000 },
+};
+const MAX_GHOST = 400000;
+const MAX_MAP = 4000000;
+const MAPS_PER_PLAYER = 40;
+
+// Some games put these texts straight into HTML, so markup characters never get in.
+const text = (v, max) => (typeof v === 'string' ? v.replace(/[<>&"'`]|\p{Cc}/gu, '').trim().slice(0, max) : '') || null;
+const whole = (v, min, max) => (Number.isInteger(v) && v >= min && v <= max ? v : null);
+
+export function openData(db) {
+  db.exec(`
+    create table if not exists scores (
+      id integer primary key,
+      game text not null,
+      track text not null,
+      slot text not null default '',   -- the car, in games that keep one time per car
+      user_id text not null references users(id) on delete cascade,
+      time_ms integer not null,
+      lap_ms integer,
+      car text,
+      colour text,
+      ghost text,
+      set_at text not null,
+      unique (game, track, slot, user_id)
+    );
+    create index if not exists scores_board on scores (game, track, time_ms);
+    create table if not exists maps (
+      id text primary key,
+      user_id text references users(id) on delete set null,   -- null: from before maps had owners
+      name text,
+      data text not null,
+      updated_at text not null
+    );
+    create table if not exists pawprints (
+      id text primary key,
+      message text not null,
+      created_at text not null
+    );`);
+  const q = (sql) => db.prepare(sql);
+
+  function board(game, track) {
+    if (!Object.hasOwn(GAMES, game)) throw new Fail(404, 'No such game.');
+    if (!/^[A-Za-z0-9:_-]{1,100}$/.test(track)) throw new Fail(400, 'Not a valid track.');
+    return GAMES[game];
+  }
+
+  const api = {
+    scores(game, track, { car, limit } = {}) {
+      board(game, track);
+      const n = Math.min(Math.max(Math.trunc(Number(limit)) || 10, 1), 100);
+      return q(`select s.id, u.username, s.time_ms timeMs, s.lap_ms lapMs, s.car, s.colour, s.set_at setAt, s.ghost is not null hasGhost
+        from scores s join users u on u.id = s.user_id
+        where s.game = ? and s.track = ? and (? is null or s.car = ?)
+        order by s.time_ms, s.set_at limit ?`).all(game, track, car ?? null, car ?? null, n)
+        .map((r) => ({ ...r, hasGhost: !!r.hasGhost }));
+    },
+    ghost(id) {
+      const row = q('select ghost from scores where id = ?').get(Number(id) || 0);
+      if (!row?.ghost) throw new Fail(404, 'No ghost for that time.');
+      return row.ghost;
+    },
+    // Keeps the faster of the old and the new time.
+    submit(userId, game, track, { timeMs, lapMs, car, colour, ghost } = {}, setAt = new Date().toISOString()) {
+      const rules = board(game, track);
+      if (whole(timeMs, rules.min, rules.max) === null) throw new Fail(400, 'Not a believable time.');
+      if (ghost != null && (typeof ghost !== 'string' || ghost.length > MAX_GHOST)) throw new Fail(400, 'That ghost is too big.');
+      const carName = text(car, 32);
+      if (rules.perCar && !carName) throw new Fail(400, 'Missing car.');
+      const slot = rules.perCar ? carName : '';
+      const { changes } = q(`insert into scores (game, track, slot, user_id, time_ms, lap_ms, car, colour, ghost, set_at)
+        values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        on conflict (game, track, slot, user_id) do update set time_ms = excluded.time_ms, lap_ms = excluded.lap_ms,
+          car = excluded.car, colour = excluded.colour, ghost = excluded.ghost, set_at = excluded.set_at
+        where excluded.time_ms < scores.time_ms`)
+        .run(game, track, slot, userId, timeMs, whole(lapMs, 1000, rules.max), carName,
+          /^#[0-9a-f]{6}$/i.test(colour ?? '') ? colour.toLowerCase() : null, ghost ?? null, setAt);
+      const best = q('select time_ms from scores where game = ? and track = ? and slot = ? and user_id = ?').get(game, track, slot, userId).time_ms;
+      const { faster } = q('select count(*) faster from scores where game = ? and track = ? and time_ms < ?').get(game, track, best);
+      return { improved: changes > 0, bestMs: best, rank: faster + 1 };
+    },
+
+    maps() {
+      return q(`select m.id, m.name, u.username author, m.updated_at updatedAt, length(m.data) size
+        from maps m left join users u on u.id = m.user_id order by m.updated_at desc limit 200`).all();
+    },
+    map(id) {
+      const row = q('select data from maps where id = ?').get(id);
+      if (!row) throw new Fail(404, 'No such map.');
+      return row.data;
+    },
+    saveMap(userId, id, map) {
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || map?.id !== id || !Array.isArray(map.nodes) || !Array.isArray(map.roads)) throw new Fail(400, 'Not a valid map.');
+      const old = q('select user_id from maps where id = ?').get(id);
+      if (old && old.user_id !== userId) throw new Fail(403, 'That map belongs to someone else. Duplicate it to publish your own.');
+      if (!old && q('select count(*) n from maps where user_id = ?').get(userId).n >= MAPS_PER_PLAYER) throw new Fail(403, `You already have ${MAPS_PER_PLAYER} maps online.`);
+      const updatedAt = new Date().toISOString();
+      const name = text(map.name, 60);
+      const data = JSON.stringify({ ...map, name: name ?? 'New Map', desc: text(map.desc, 300) ?? '', updatedAt });
+      if (data.length > MAX_MAP) throw new Fail(413, 'That map is too big.');
+      q(`insert into maps (id, user_id, name, data, updated_at) values (?, ?, ?, ?, ?)
+        on conflict (id) do update set name = excluded.name, data = excluded.data, updated_at = excluded.updated_at`)
+        .run(id, userId, name, data, updatedAt);
+      return { id, updatedAt };
+    },
+
+    // No visitor addresses here, on purpose.
+    pawprints(limit) {
+      const n = Math.min(Math.max(Math.trunc(Number(limit)) || 10, 1), 100);
+      return q('select id, message, created_at from pawprints order by created_at desc limit ?').all(n);
+    },
+    addPawprint({ name, message } = {}) {
+      const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+      const who = clean(name, 50), what = clean(message, 100);
+      if (!who || !what) throw new Fail(400, 'A paw print needs a name and a message.');
+      const row = { id: randomUUID(), message: `${who}: ${what}`, created_at: new Date().toISOString() };
+      q('insert into pawprints (id, message, created_at) values (?, ?, ?)').run(row.id, row.message, row.created_at);
+      return row;
+    },
+
+    // For admin.js
+    removePawprint: (id) => q('delete from pawprints where id = ?').run(id).changes > 0,
+    giveOldMaps: (userId) => q('update maps set user_id = ? where user_id is null').run(userId).changes,
+    importMap(id, map, updatedAt) {
+      return q(`insert into maps (id, name, data, updated_at) values (?, ?, ?, ?)
+        on conflict (id) do update set name = excluded.name, data = excluded.data, updated_at = excluded.updated_at
+        where excluded.updated_at > maps.updated_at`).run(id, text(map.name, 60), JSON.stringify(map), new Date(updatedAt).toISOString()).changes;
+    },
+    // Old guestbook times carry no zone; they are UTC.
+    importPawprint(id, message, createdAt) {
+      const at = new Date(/(Z|[+-]\d\d:?\d\d)$/.test(createdAt) ? createdAt : `${createdAt}Z`).toISOString();
+      return q('insert or ignore into pawprints (id, message, created_at) values (?, ?, ?)').run(id, message, at).changes;
+    },
+  };
+  return api;
+}

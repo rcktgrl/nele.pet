@@ -31,7 +31,7 @@ export function openStore(path) {
       created_at text not null default current_timestamp
     );`);
   const q = (sql) => db.prepare(sql);
-  const publicUser = (u) => ({ id: u.id, username: u.username, oldId: u.old_id });
+  const publicUser = (u) => ({ id: u.id, username: u.username });
   const byName = (name) => q('select * from users where username = ?').get(name);
   const byId = (id) => q('select * from users where id = ?').get(id);
   const byOldId = (id) => q('select * from users where old_id = ?').get(id);
@@ -57,6 +57,13 @@ export function openStore(path) {
   const signIn = (u) => ({ user: publicUser(u), key: newKey(u.id), recoveryCode: newCode(u.id) });
 
   return {
+    db,
+    byOldId,
+    byName(name) {
+      const u = byName(name);
+      if (!u) throw new Fail(404, 'No such user.');
+      return u;
+    },
     register(username) {
       checkName(username);
       if (byName(username)) throw new Fail(409, 'That username is taken.');
@@ -87,22 +94,9 @@ export function openStore(path) {
       insert(username, oldId);
       return true;
     },
-    // The player proved who they are to the old system; give them their account here.
-    claim(oldId, username) {
-      let u = byOldId(oldId);
-      // Once claimed, the old session cannot be used again: the old system must not stay a way in.
-      if (u?.recovery_hash) throw new Fail(409, 'This account has already moved. Use your recovery code.');
-      if (!u) {
-        checkName(username);
-        if (byName(username)) throw new Fail(409, 'That username is taken. Ask Nele to sort it out.');
-        u = insert(username, oldId);
-      }
-      return signIn(u);
-    },
     // For the owner, when someone has lost both their browser data and their code.
     resetCode(username) {
-      const u = byName(username);
-      if (!u) throw new Fail(404, 'No such user.');
+      const u = this.byName(username);
       q('delete from device_keys where user_id = ?').run(u.id);
       return newCode(u.id);
     },

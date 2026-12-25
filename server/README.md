@@ -1,12 +1,11 @@
-# Arcade server (accounts without passwords)
+# Arcade server (accounts, best times, maps, guestbook)
 
-Stage 1 of leaving Supabase. **The live games do not use it yet**: they switch over once scores have moved too.
+Live at https://arcade.nele.pet. It replaces Supabase step by step. **The games and the guestbook do not use it yet.**
 
 ## What it stores
-Usernames, and hashes of random device keys and recovery codes. No passwords, no email addresses.
+Usernames, and hashes of random device keys and recovery codes. No passwords, no email addresses, no visitor IP addresses.
 
-## Before anything else
-Run `../supabase/arcade_hide_emails.sql` in the Supabase SQL editor.
+Also best times with their ghosts, custom maps and guestbook pawprints. Times and maps need a signed-in player; a map can only be changed by its owner.
 
 ## Install on CookyCentral (user `cooky`)
 Data lives on the hard disks, in its own small volume:
@@ -18,13 +17,15 @@ Data lives on the hard disks, in its own small volume:
 
 Then, as cooky:
 
-    git clone https://github.com/rcktgrl/nele.pet ~/nele.pet
-    cp ~/nele.pet/server/nele-arcade.service ~/.config/systemd/user/
+    git clone --depth 1 --filter=blob:none --sparse https://github.com/rcktgrl/nele.pet ~/nele-arcade
+    cd ~/nele-arcade && git sparse-checkout set --no-cone '/server/'
+    cp server/nele-arcade.service ~/.config/systemd/user/
     systemctl --user daemon-reload && systemctl --user enable --now nele-arcade
-    ~/.local/node/bin/node ~/nele.pet/server/admin.js import
     curl http://127.0.0.1:8096/api/health
 
-In the Cloudflare dashboard, add the public hostname `arcade.nele.pet` -> `http://localhost:8096` to the tunnel.
+This fetches only `server/`; the whole site is about 500 MB. Update: `git pull`, then `systemctl --user restart nele-arcade`.
+
+In the Cloudflare dashboard, add the public hostname `arcade.nele.pet` -> `http://127.0.0.1:8096` to the tunnel (`vostok-tunnel`).
 
 ## API
 JSON. Signed-in calls send `Authorization: Bearer <device key>`.
@@ -33,13 +34,27 @@ JSON. Signed-in calls send `Authorization: Bearer <device key>`.
 |---|---|---|
 | `POST /api/register` | `username` | `user`, `key`, `recoveryCode` |
 | `POST /api/recover` | `code` | `user`, `key` |
-| `POST /api/claim` | `token` (old Supabase session) | `user`, `key`, `recoveryCode`; works once per account |
 | `GET /api/me` | | `user` |
 | `PATCH /api/me` | `username` | `user` |
 | `POST /api/recovery-code` | | `recoveryCode` (replaces the old one) |
 | `POST /api/logout` | | `ok` |
+| `GET /api/scores/<game>/<track>?limit=&car=` | | `scores` (fastest first, `hasGhost`) |
+| `POST /api/scores/<game>/<track>` | `timeMs`, `lapMs`, `car`, `colour`, `ghost` (text) | `improved`, `bestMs`, `rank` |
+| `GET /api/ghosts/<score id>` | | `ghost` |
+| `GET /api/maps` | | `maps` (names and owners only) |
+| `GET /api/maps/<id>` | | the map |
+| `PUT /api/maps/<id>` | the map | `id`, `updatedAt` |
+| `GET /api/pawprints?limit=` | | `pawprints` |
+| `POST /api/pawprints` | `name`, `message` | the pawprint |
 
-## Lost both browser and code
-`node admin.js reset <username>` prints a new code and signs that account out everywhere.
+Games: `turborace` and `redmesa` keep one time per track, `reborn` one per track and car. New games go in `GAMES` in `data.js`.
+
+## For the owner
+Run in `~/nele-arcade/server` with `~/.local/node/bin/node`:
+
+- `admin.js import` copies names, times, maps and pawprints from Supabase. Safe to run again; run it once more right before the games switch.
+- `admin.js reset <username>` prints a new recovery code and signs that account out everywhere.
+- `admin.js old-maps <username>` gives the maps from before maps had owners to one player.
+- `admin.js unpaw <id>` removes a pawprint.
 
 Needs Node 22.13 or newer (`~/.local/node/bin/node -v`).
