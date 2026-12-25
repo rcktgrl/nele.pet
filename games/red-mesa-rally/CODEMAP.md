@@ -270,7 +270,7 @@ Game: event screen, starting and ending events, results
 
 - **Game (added):4** typeLabel:5 · openEventScreen:6 · refreshEventStart:20 · launchEvent:26 · closeEventScreen:34 · startEvent:36 · endEvent:94 · nearestSpot:107 · showResults:108 · renderResults:129
 
-## js/race/leaderboard.js (67 lines, 3 KB)
+## js/race/leaderboard.js (68 lines, 4 KB)
 
 
 - LB_GAME:5 · LB_TOP:5 · LB_EVENT_TOP:5 · LB_FRESH:5 · Leaderboard:7
@@ -301,4 +301,4 @@ Boot
 
 - GAME:5 · startGame:6
 
-Total: 54 files, 10725 lines.
+Total: 54 files, 10726 lines.

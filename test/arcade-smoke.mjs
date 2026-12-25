@@ -1,5 +1,5 @@
 /* Arcade account smoke test: the login page and the games that use it, in headless Chromium against a local arcade server.
-   Usage: node test/arcade-smoke.mjs [login] [bomber] [f3] [editor] [mesa]   (all without names; needs "npm ci" here and in server/)
+   Usage: node test/arcade-smoke.mjs [login] [bomber] [f3] [f3guest] [editor] [mesa] [mesaguest]   (all without names; needs "npm ci" here and in server/)
    ARCADE_SEED=<arcade.db>: start from a copy of that database. Nothing reaches the live server. Screenshots: test-results/arcade */
 /* global GAME */
 import { spawn } from 'node:child_process';
@@ -66,9 +66,10 @@ const parts = {
 
   async bomber() {
     const [a, b] = await Promise.all([visitor('host'), visitor('guest')]);
-    await b.goto(site.base + '/games/bomberman/index.html'); assert.ok(await b.isVisible('#login-prompt'));
-    await Promise.all([signUp(a, 'HostPaw'), signUp(b, 'GuestPaw')]);
-    await Promise.all([a, b].map((p) => p.goto(site.base + '/games/bomberman/index.html')));
+    await b.goto(site.base + '/games/bomberman/index.html'); assert.ok(await b.isDisabled('#create-btn'));
+    await b.fill('.ask-name input', 'GuestPaw'); await b.click('.ask-name [type="submit"]'); await b.waitForSelector('.ask-name output'); await says(b, '#account-name', 'GuestPaw');
+    await b.screenshot({ path: join(OUT, 'bomber-0-name.png') });
+    await signUp(a, 'HostPaw'); await a.goto(site.base + '/games/bomberman/index.html');
     await a.click('#create-btn');
     await says(b, '#room-list', 'HostPaw'); await b.screenshot({ path: join(OUT, 'bomber-1-list.png') });
     await b.click('#room-list button');
@@ -101,6 +102,32 @@ const parts = {
     assert.equal(result.saved, true); assert.equal(result.best.username, 'Racer'); assert.equal(result.best.time_ms, 61000); assert.equal(result.replay, 3);
     assert.equal(result.uploaded, true); assert.ok(result.tracks.includes('Test Track')); assert.equal(result.pos.z, 2); assert.equal(result.roster, 2);
     await page.screenshot({ path: join(OUT, 'f3.png') });
+  },
+
+  async f3guest() {
+    const page = await visitor('f3 guest'); await page.goto(site.base + '/games/turborace/index.html');
+    await page.evaluate(async () => {
+      const lb = await import('./scripts/leaderboard.js'), { state } = await import('./scripts/state.js');
+      window.keys = 0; addEventListener('keydown', () => { window.keys++; });
+      Object.assign(state, { trkData: { id: 'custom-7', name: 'Guest Track' }, pCar: { finTime: 72.5, data: { name: 'Viper GT', hex: '#ff2222' } } });
+      for (let e = document.getElementById('resultsAskName'); e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).display === 'none') e.style.display = 'flex';
+      document.getElementById('sIntro').style.display = 'none';
+      window.said = []; await lb.handlePostRaceLeaderboard((m) => window.said.push(m), null);
+    });
+    await page.waitForSelector('.ask-name input'); await page.click('.ask-name input'); await page.keyboard.type('Latecomer');
+    assert.equal(await page.evaluate(() => window.keys), 0, 'typing must not reach the game');
+    await page.screenshot({ path: join(OUT, 'f3-ask.png') }); await page.keyboard.press('Enter');
+    await says(page, '#resultsLeaderboard', 'Latecomer'); assert.ok(await page.isVisible('.ask-name output')); await page.screenshot({ path: join(OUT, 'f3-saved.png') });
+    assert.deepEqual(await page.evaluate(() => window.said), ['Leaderboard time saved!']);
+  },
+
+  async mesaguest() {
+    const page = await visitor('mesa guest'); await openGame(page, site.base);
+    await page.evaluate(() => { GAME.showTitle(); document.querySelectorAll('.screen').forEach((s) => s.classList.remove('on')); });
+    await page.evaluate(() => { for (let e = document.getElementById('resAskName'); e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).display === 'none') e.style.display = 'grid'; return GAME.resultsOnline({ id: 'guest-event' }, 81.25, 0, 'rally'); });
+    await page.waitForSelector('.ask-name input'); await page.screenshot({ path: join(OUT, 'mesa-ask.png') });
+    await page.fill('.ask-name input', 'Drifter'); await page.click('.ask-name [type="submit"]');
+    await says(page, '#resOnline', 'Drifter'); assert.ok(await page.isVisible('.ask-name output')); await page.screenshot({ path: join(OUT, 'mesa-saved.png') });
   },
 
   async editor() {

@@ -1,4 +1,5 @@
 import { currentUser, loadScores, loadGhost, submitScore } from '../../scripts/account.js';
+import { askForName } from '../../scripts/save-prompt.js';
 import { sanitizeLeaderboardName, loadArcadeUser } from './user.js';
 import { state } from './state.js';
 import { fmtT } from './util.js';
@@ -153,17 +154,21 @@ export async function submitTrackTime(trackId, timeMs, car, ghostData = null, tr
 export async function handlePostRaceLeaderboard(notify, ghostData = null) {
   if (currentRaceSubmitted || !state.trkData || !state.pCar || !state.pCar.finTime || !Number.isFinite(state.pCar.finTime)) return;
   currentRaceSubmitted = true;
-  const user = await loadArcadeUser();
-  const ok = await submitTrackTime(state.trkData.id, state.pCar.finTime, state.pCar.data, ghostData, state.trkData.name);
-  const latest = await loadTrackLeaderboard(state.trkData.id, { force: true, limit: 10, trackName: state.trkData.name });
-  renderResultsLeaderboard(latest.entries, user.name);
-  updateTrackCardBestTime(state.trkData.id, state.trkData.name);
-
-  if (ok) {
-    notify('Leaderboard time saved!');
-  } else {
-    notify(currentUser() ? 'Your time could not be saved online.' : 'Log in on the arcade page to save your times online.');
+  const { id, name } = state.trkData, { finTime, data: car } = state.pCar; // the player may start another race meanwhile
+  const save = async () => {
+    const user = await loadArcadeUser();
+    const ok = await submitTrackTime(id, finTime, car, ghostData && { ...ghostData, username: user.name }, name);
+    const latest = await loadTrackLeaderboard(id, { force: true, limit: 10, trackName: name });
+    if (state.trkData?.id === id) renderResultsLeaderboard(latest.entries, user.name);
+    updateTrackCardBestTime(id, name);
+    if (currentUser()) notify(ok ? 'Leaderboard time saved!' : 'Your time could not be saved online.');
+  };
+  const box = document.getElementById('resultsAskName');
+  if (box) {
+    box.replaceChildren();
+    if (!currentUser()) askForName(box, { why: `Put your ${fmtT(finTime)} on the leaderboard?`, done: save });
   }
+  await save();
 }
 
 export async function openTrackLeaderboardModal(trackId, trackName) {
