@@ -17,6 +17,8 @@ const SHARED = {
   tracks: { what: 'track', valid: (t) => Array.isArray(t.wp) && t.wp.length > 2 },
 };
 const POINT_GAMES = ['bomber'];
+// The folders in games/ that have a card on the arcade page
+const CARDS = ['turborace-reborn', 'turborace-unleashed', 'turborace', 'turborace2', 'red-mesa-rally', 'ai-trainer', 'fusion-towerdefense', 'bomberman', 'drive-map-editor'];
 const MAX_POINTS = 100000; // from one round
 
 // Some games put these texts straight into HTML, so markup characters never get in.
@@ -53,6 +55,10 @@ export function openData(db) {
       user_id text not null references users(id) on delete cascade,
       total integer not null,
       primary key (game, user_id)
+    );
+    create table if not exists plays (   -- only a number per game, nothing about who played
+      game text primary key,
+      total integer not null
     );
     create table if not exists pawprints (
       id text primary key,
@@ -140,6 +146,16 @@ export function openData(db) {
       if (whole(points, 1, MAX_POINTS) === null) throw new Fail(400, 'Not a believable score.');
       return q(`insert into points (game, user_id, total) values (?, ?, ?)
         on conflict (game, user_id) do update set total = total + excluded.total returning total`).get(game, userId, points);
+    },
+
+    // How often each game was opened from the arcade page: { turborace: 12, ... }
+    plays() {
+      return Object.fromEntries(q('select game, total from plays').all().map((r) => [r.game, r.total]));
+    },
+    addPlay(game) {
+      if (!CARDS.includes(game)) throw new Fail(404, 'No such game.');
+      q('insert into plays (game, total) values (?, 1) on conflict (game) do update set total = total + 1').run(game);
+      return { ok: true };
     },
 
     // No visitor addresses here, on purpose.

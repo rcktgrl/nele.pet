@@ -48,6 +48,8 @@ JSON. Signed-in calls send `Authorization: Bearer <device key>`.
 | `GET`, `PUT /api/tracks...` | | the same as maps, for F³ Racing tracks |
 | `GET /api/points/<game>` | | `points` (the top 10 totals) |
 | `POST /api/points/<game>` | `points` | `total` |
+| `GET /api/plays` | | `plays` (times each game was opened from the arcade page) |
+| `POST /api/plays/<game>` | | `ok` |
 | `GET /api/pawprints?limit=` | | `pawprints` |
 | `POST /api/pawprints` | `name`, `message` | the pawprint |
 

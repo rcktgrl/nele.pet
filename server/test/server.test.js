@@ -157,3 +157,14 @@ test('Bomber points add up', async () => {
   assert.deepEqual((await call('GET', '/api/points/bomber')).points, [{ username: 'Nele', total: 75 }]);
   stop();
 });
+
+test('plays are counted per game, only for games that exist', async () => {
+  const { call, stop } = await start();
+  assert.deepEqual((await call('GET', '/api/plays')).plays, {});
+  await call('POST', '/api/plays/turborace');
+  await call('POST', '/api/plays/turborace');
+  await call('POST', '/api/plays/bomberman');
+  assert.equal((await call('POST', '/api/plays/nonsense')).status, 404);
+  assert.deepEqual((await call('GET', '/api/plays')).plays, { turborace: 2, bomberman: 1 });
+  stop();
+});
