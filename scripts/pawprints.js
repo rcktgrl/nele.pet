@@ -2,7 +2,7 @@
  * pawprints.js
  *
  * The "Paw Prints" guestbook panel. Visitors can leave a short name and
- * message that gets stored in a Supabase table and displayed to everyone.
+ * message that gets stored on the arcade server (server/) and displayed to everyone.
  *
  * Features:
  * - Fetches the 10 most recent entries and renders them in the panel.
@@ -14,22 +14,7 @@
  * - Prevents overlapping fetches if the panel is opened multiple times rapidly.
  */
 
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.5/+esm';
-
-// ---------------------------------------------------------------------------
-// Supabase setup
-// ---------------------------------------------------------------------------
-
-/**
- * These are public-facing values — the anon key only allows the limited
- * actions permitted by the Supabase Row Level Security policies, so it is
- * safe to include in client-side code.
- */
-const SUPABASE_URL      = 'https://lglcvsptwkqxykapepey.supabase.co';
-const SUPABASE_ANON_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxnbGN2c3B0d2txeHlrYXBlcGV5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDcwNzQ1NDcsImV4cCI6MjA2MjY1MDU0N30.ci7v2g-5wixuPKnG6wUUO87AsbI1bQ8wzRnHHG9QzIQ';
-
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const PAWPRINTS_URL = 'https://arcade.nele.pet/api/pawprints';
 
 // ---------------------------------------------------------------------------
 // Security: HTML escaping
@@ -94,16 +79,6 @@ function normalisePawPrint(pawPrint) {
   return { name: 'Anonymous', message: rawMessage.trim() };
 }
 
-/**
- * Placeholder for future IP-based moderation.
- * Returns null for now; can be implemented later without changing the call site.
- *
- * @returns {Promise<null>}
- */
-async function getUserIP() {
-  return null;
-}
-
 // ---------------------------------------------------------------------------
 // Main initialisation
 // ---------------------------------------------------------------------------
@@ -137,7 +112,7 @@ export function initPawprints({
     return () => {};
   }
 
-  /** Prevents overlapping Supabase requests when the panel is toggled quickly. */
+  /** Prevents overlapping requests when the panel is toggled quickly. */
   let isFetching = false;
 
   // ---------------------------------------------------------------------------
@@ -158,7 +133,7 @@ export function initPawprints({
    * Render a list of paw print records into the panel.
    * Each record is normalised and its content escaped before being inserted.
    *
-   * @param {Array} pawPrints - Array of raw records from Supabase.
+   * @param {Array} pawPrints - Array of raw records from the server.
    */
   function renderPawPrints(pawPrints) {
     listElement.innerHTML = '';
@@ -179,7 +154,7 @@ export function initPawprints({
   // ---------------------------------------------------------------------------
 
   /**
-   * Fetch the 10 most recent paw prints from Supabase and render them.
+   * Fetch the 10 most recent paw prints and render them.
    * Silently skips the request if a fetch is already in progress.
    */
   async function fetchPawPrints() {
@@ -190,26 +165,25 @@ export function initPawprints({
     isFetching = true;
     renderStatus('Fetching pawprints...');
 
-    const { data, error } = await supabase
-      .from('pawprints')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(10);
-
-    isFetching = false;
-
-    if (error) {
+    let entries;
+    try {
+      const response = await fetch(`${PAWPRINTS_URL}?limit=10`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      entries = (await response.json()).pawprints;
+    } catch (error) {
       console.error('Error fetching pawprints:', error);
       renderStatus('Could not load paw prints.');
       return;
+    } finally {
+      isFetching = false;
     }
 
-    if (!data || data.length === 0) {
+    if (entries.length === 0) {
       renderStatus('No paw prints yet.');
       return;
     }
 
-    renderPawPrints(data);
+    renderPawPrints(entries);
   }
 
   // ---------------------------------------------------------------------------
@@ -245,7 +219,7 @@ export function initPawprints({
   // ---------------------------------------------------------------------------
 
   /**
-   * Validate the form fields and submit a new paw print to Supabase.
+   * Validate the form fields and submit a new paw print.
    * Shows friendly feedback for validation failures, network errors, and success.
    */
   async function handleSubmit() {
@@ -273,18 +247,14 @@ export function initPawprints({
       feedbackElement.textContent = 'Sending your paw print…';
     }
 
-    // IP is optional for now; the hook exists so future moderation can use it.
-    const ip = await getUserIP();
-
-    // Store the name and message together in a single column using a consistent
-    // "Name: message" format so normalisePawPrint can parse it back out.
-    const combinedMessage = `${name}: ${message}`;
-
-    const { error } = await supabase
-      .from('pawprints')
-      .insert({ message: combinedMessage, ip });
-
-    if (error) {
+    try {
+      const response = await fetch(PAWPRINTS_URL, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name, message }),
+      });
+      if (!response.ok) throw new Error((await response.json()).error);
+    } catch (error) {
       console.error(error);
 
       if (feedbackElement) {
@@ -301,8 +271,7 @@ export function initPawprints({
     if (nameInput)    { nameInput.value    = ''; }
     if (messageInput) { messageInput.value = ''; }
 
-    // Give Supabase a moment to persist the new entry before refreshing the list.
-    window.setTimeout(fetchPawPrints, 2000);
+    fetchPawPrints();
   }
 
   // ---------------------------------------------------------------------------
