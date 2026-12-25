@@ -83,7 +83,17 @@ test('Reborn keeps one time per car', async () => {
   await call('POST', '/api/scores/reborn/jeff', { timeMs: 70000, car: 'viper' }, key);
   await call('POST', '/api/scores/reborn/jeff', { timeMs: 80000, car: 'hatch' }, key);
   assert.equal((await call('GET', '/api/scores/reborn/jeff')).scores.length, 2);
-  assert.equal((await call('GET', '/api/scores/reborn/jeff?car=hatch')).scores[0].timeMs, 80000);
+  assert.equal((await call('GET', '/api/scores/reborn/jeff?cars=hatch,other')).scores[0].timeMs, 80000);
+  assert.equal((await call('GET', '/api/scores/reborn/jeff?cars=hatch,viper')).scores.length, 2);
+  assert.equal((await call('GET', '/api/scores/reborn/jeff?user=Nobody')).scores.length, 0);
+  const { id, username } = (await call('GET', '/api/scores/reborn/jeff?cars=viper')).scores[0];
+  assert.equal((await call('GET', `/api/scores/reborn/jeff?user=${username}`)).scores.length, 2);
+  const { score } = await call('GET', `/api/score/${id}`);
+  assert.deepEqual([score.track, score.car, score.timeMs, score.username], ['jeff', 'viper', 70000, username]);
+  assert.equal((await call('GET', '/api/score/999')).status, 404);
+  await call('POST', '/api/scores/reborn/week-2026-51', { timeMs: 60000, car: 'viper' }, key);
+  await call('POST', '/api/scores/reborn/week-2026-52', { timeMs: 65000, car: 'viper' }, key);
+  assert.deepEqual((await call('GET', '/api/scores/reborn?prefix=week-')).scores.map((s) => s.track), ['week-2026-52', 'week-2026-51']);
   stop();
 });
 
