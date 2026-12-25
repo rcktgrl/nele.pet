@@ -1,6 +1,6 @@
-// Copies names, times, maps and pawprints from the old system. Safe to run again: it only adds or improves.
+// Copies names, times, maps, tracks and pawprints from the old system. Safe to run again: it only adds or improves.
 export async function importOld(store, data, oldRows) {
-  const n = { names: 0, times: 0, maps: 0, pawprints: 0, skipped: [] };
+  const n = { names: 0, times: 0, maps: 0, tracks: 0, pawprints: 0, skipped: [] };
   for (const r of await oldRows('arcade_names', 'id,username')) if (store.reserve(r.id, r.username)) n.names++;
 
   function addTime(row, game, track, entry, setAt) {
@@ -18,7 +18,8 @@ export async function importOld(store, data, oldRows) {
   for (const r of await oldRows('reborn_laps', '*')) {
     addTime(r, 'reborn', r.track, { timeMs: r.time_ms, car: r.car, ghost: r.ghost }, r.set_at);
   }
-  for (const r of await oldRows('drive_custom_maps', '*', 'map_id')) n.maps += data.importMap(r.map_id, r.map_data, r.updated_at);
+  for (const r of await oldRows('drive_custom_maps', '*', 'map_id')) n.maps += data.importShared('maps', r.map_id, r.map_data, r.updated_at);
+  for (const r of await oldRows('turborace_custom_tracks', '*', 'track_id')) n.tracks += data.importShared('tracks', r.track_id, r.track_data, r.updated_at);
   for (const r of await oldRows('pawprints', 'id,message,created_at')) if (r.message) n.pawprints += data.importPawprint(r.id, r.message, r.created_at);
   return n;
 }

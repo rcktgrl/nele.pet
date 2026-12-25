@@ -1,9 +1,9 @@
-import { supabase } from './supabase.js';
-import { sanitizeUserId, sanitizeLeaderboardName, loadArcadeUser } from './user.js';
+import { currentUser, loadScores, loadGhost, submitScore } from '../../scripts/account.js';
+import { sanitizeLeaderboardName, loadArcadeUser } from './user.js';
 import { state } from './state.js';
 import { fmtT } from './util.js';
 
-export const LEADERBOARD_TABLE = 'turborace_leaderboard';
+const GAME = 'turborace';
 export const leaderboardByTrack = new Map();
 export let leaderboardAvailable = true;
 let currentRaceSubmitted = false;
@@ -58,23 +58,10 @@ export function normaliseTrackId(trackId, trackName = '') {
   return `${rawId}:${slug}`;
 }
 
-function getTrackIdCandidates(trackId, trackName = '') {
-  const preferred = normaliseTrackId(trackId, trackName);
-  const legacy = normaliseTrackId(trackId);
-  if (preferred === legacy) return [preferred];
-  return [preferred, legacy];
-}
-
 export function leaderboardTimeToSeconds(timeMs) {
   const numeric = Math.max(0, Number(timeMs) || 0);
   if (numeric < 1000) return numeric;
   return numeric / 1000;
-}
-
-function leaderboardComparableTimeMs(timeMs) {
-  const numeric = Math.max(0, Number(timeMs) || 0);
-  if (numeric < 1000) return Math.round(numeric * 1000);
-  return Math.round(numeric);
 }
 
 export function renderLeaderboardRows(container, entries, highlightName) {
@@ -87,7 +74,7 @@ export function renderLeaderboardRows(container, entries, highlightName) {
   entries.forEach((entry, idx) => {
     const row = document.createElement('div');
     row.className = 'lb-row' + (highlightName && entry.username === highlightName ? ' lb-row-you' : '');
-    const ghostMarker = entry.ghost_data ? '<span class="lb-ghost-marker" title="Ghost data available" aria-label="Ghost data available">👻</span>' : '';
+    const ghostMarker = entry.hasGhost ? '<span class="lb-ghost-marker" title="Ghost data available" aria-label="Ghost data available">👻</span>' : '';
     const carLabel = entry.car_name ? `<div class="lb-car"><span class="lb-car-dot" style="background:${entry.car_hex || '#fff'}"></span>${entry.car_name}</div>` : '';
     row.innerHTML = `<span class="lb-pos">${idx + 1}</span><span class="lb-name">${entry.username}${ghostMarker}${carLabel}</span><span class="lb-time">${fmtT(leaderboardTimeToSeconds(entry.time_ms))}</span>`;
     container.appendChild(row);
@@ -110,134 +97,64 @@ export function updateTrackCardBestTime(trackId, trackName = '') {
 }
 
 export async function loadTrackLeaderboard(trackId, { force = false, limit = 10, trackName = '' } = {}) {
-  const [key, ...legacyKeys] = getTrackIdCandidates(trackId, trackName);
+  const key = normaliseTrackId(trackId, trackName);
   if (!leaderboardAvailable) return { best: null, entries: [] };
   if (!force && leaderboardByTrack.has(key)) return leaderboardByTrack.get(key);
-  const { data, error } = await supabase.from(LEADERBOARD_TABLE)
-    .select('*')
-    .in('track_id', [key, ...legacyKeys])
-    .order('time_ms', { ascending: true })
-    .limit(limit);
-  if (error) {
+  let scores;
+  try {
+    scores = await loadScores(GAME, key, limit);
+  } catch (error) {
     console.error('Leaderboard fetch error:', error);
-    leaderboardAvailable = false;
+    if (error.status !== 400) leaderboardAvailable = false;
     return { best: null, entries: [] };
   }
-  const entries = (data || []).map((row) => ({
-    track_id: String(row.track_id || ''),
-    user_id: sanitizeUserId(row.user_id),
+  const entries = scores.map((row) => ({
+    id: row.id,
     username: sanitizeLeaderboardName(row.username),
-    car_name: String(row.car_name || '').trim().slice(0, 30),
-    car_hex: /^#[0-9a-f]{6}$/i.test(String(row.car_hex || '')) ? String(row.car_hex) : null,
-    time_ms: Math.max(0, Number(row.time_ms) || 0),
-    ghost_data: sanitizeGhostData(row.ghost_data)
-  })).sort((a, b) => leaderboardComparableTimeMs(a.time_ms) - leaderboardComparableTimeMs(b.time_ms));
+    car_name: row.car || '',
+    car_hex: row.colour,
+    time_ms: row.timeMs,
+    hasGhost: row.hasGhost
+  }));
   const payload = { best: entries[0] || null, entries };
   leaderboardByTrack.set(key, payload);
   return payload;
 }
 
-export async function submitTrackTime(trackId, user, timeMs, car, ghostData = null, trackName = '') {
-  const [key, ...legacyKeys] = getTrackIdCandidates(trackId, trackName);
-  if (!leaderboardAvailable) return false;
-
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session || !session.user) {
-    console.info('Leaderboard submit skipped: sign in required.');
-    return false;
+/** The replay behind one leaderboard entry, or null. */
+export async function loadEntryGhost(entry) {
+  if (!entry.hasGhost) return null;
+  try {
+    const ghost = sanitizeGhostData(JSON.parse(await loadGhost(entry.id)));
+    return ghost && { ...ghost, username: entry.username };
+  } catch (error) {
+    console.warn('Ghost could not be loaded:', error);
+    return null;
   }
+}
 
-  const sessionUserId = sanitizeUserId(session.user.id);
-  const userId = sessionUserId || sanitizeUserId(user.user_id);
-  const username = sanitizeLeaderboardName(
-    user.name || session.user.user_metadata?.username || session.user.email?.split('@')[0] || 'Player'
-  );
-  const nextTimeMs = Math.round(Math.max(0, timeMs || 0) * 1000);
-  const payload = {
-    track_id: key,
-    user_id: userId,
-    username,
-    car_name: String(car?.name || '').trim().slice(0, 30) || null,
-    car_hex: /^#[0-9a-f]{6}$/i.test(String(car?.hex || '')) ? String(car.hex).toLowerCase() : null,
-    time_ms: nextTimeMs,
-    ghost_data: sanitizeGhostData(ghostData)
-  };
-
-  const { data: existingRows, error: existingError } = await supabase.from(LEADERBOARD_TABLE)
-    .select('id,time_ms,track_id')
-    .in('track_id', [key, ...legacyKeys])
-    .eq('user_id', userId);
-  if (existingError) {
-    console.error('Leaderboard existing row lookup error:', existingError);
-    return false;
-  }
-
-  const rows = Array.isArray(existingRows) ? existingRows : [];
-  const fastestExisting = rows.length
-    ? rows.reduce((best, row) => (leaderboardComparableTimeMs(row.time_ms) < leaderboardComparableTimeMs(best.time_ms) ? row : best), rows[0])
-    : null;
-  const shouldReplaceExisting = !fastestExisting || nextTimeMs < leaderboardComparableTimeMs(fastestExisting.time_ms);
-
-  let error = null;
-  if (!fastestExisting) {
-    ({ error } = await supabase.from(LEADERBOARD_TABLE).insert(payload));
-  } else if (shouldReplaceExisting) {
-    ({ error } = await supabase.from(LEADERBOARD_TABLE)
-      .update(payload)
-      .eq('id', fastestExisting.id));
-  }
-
-  const staleRowsToDelete = rows.filter((row) => !fastestExisting || row.id !== fastestExisting.id);
-  if (!error && staleRowsToDelete.length) {
-    const { error: deleteError } = await supabase.from(LEADERBOARD_TABLE)
-      .delete()
-      .in('id', staleRowsToDelete.map((row) => row.id));
-    if (deleteError) {
-      console.error('Leaderboard cleanup delete error:', deleteError);
-      return false;
-    }
-  }
-
-  if (!error) {
-    const { data: postWriteRows, error: postWriteError } = await supabase.from(LEADERBOARD_TABLE)
-      .select('id,time_ms')
-      .in('track_id', [key, ...legacyKeys])
-      .eq('user_id', userId)
-      .order('time_ms', { ascending: true });
-    if (postWriteError) {
-      console.error('Leaderboard post-write verify error:', postWriteError);
-      return false;
-    }
-    const postRows = Array.isArray(postWriteRows) ? postWriteRows : [];
-    if (postRows.length > 1) {
-      const idsToDelete = postRows.slice(1).map((row) => row.id);
-      if (idsToDelete.length) {
-        const { error: cleanupError } = await supabase.from(LEADERBOARD_TABLE)
-          .delete()
-          .in('id', idsToDelete);
-        if (cleanupError) {
-          console.error('Leaderboard post-write cleanup delete error:', cleanupError);
-          return false;
-        }
-      }
-    }
-  }
-
-  if (error) {
+export async function submitTrackTime(trackId, timeMs, car, ghostData = null, trackName = '') {
+  if (!leaderboardAvailable || !currentUser()) return false;
+  const ghost = sanitizeGhostData(ghostData);
+  try {
+    await submitScore(GAME, normaliseTrackId(trackId, trackName), {
+      timeMs: Math.round(Math.max(0, timeMs || 0) * 1000),
+      car: car?.name,
+      colour: car?.hex,
+      ghost: ghost && JSON.stringify(ghost)
+    });
+    return true;
+  } catch (error) {
     console.error('Leaderboard submit error:', error);
-    const msg = String(error.message || '').toLowerCase();
-    const authBlocked = msg.includes('row-level security') || msg.includes('permission denied');
-    if (!authBlocked) leaderboardAvailable = false;
     return false;
   }
-  return true;
 }
 
 export async function handlePostRaceLeaderboard(notify, ghostData = null) {
   if (currentRaceSubmitted || !state.trkData || !state.pCar || !state.pCar.finTime || !Number.isFinite(state.pCar.finTime)) return;
   currentRaceSubmitted = true;
   const user = await loadArcadeUser();
-  const ok = await submitTrackTime(state.trkData.id, user, state.pCar.finTime, state.pCar.data, ghostData, state.trkData.name);
+  const ok = await submitTrackTime(state.trkData.id, state.pCar.finTime, state.pCar.data, ghostData, state.trkData.name);
   const latest = await loadTrackLeaderboard(state.trkData.id, { force: true, limit: 10, trackName: state.trkData.name });
   renderResultsLeaderboard(latest.entries, user.name);
   updateTrackCardBestTime(state.trkData.id, state.trkData.name);
@@ -245,7 +162,7 @@ export async function handlePostRaceLeaderboard(notify, ghostData = null) {
   if (ok) {
     notify('Leaderboard time saved!');
   } else {
-    notify('Leaderboard submit skipped (sign in required).');
+    notify(currentUser() ? 'Your time could not be saved online.' : 'Log in on the arcade page to save your times online.');
   }
 }
 

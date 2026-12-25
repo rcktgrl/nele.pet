@@ -2,7 +2,7 @@
 import { THREE } from './three.js';
 import { scene, state } from './state.js';
 import { createCarVisual } from './car-model.js';
-import { loadTrackLeaderboard, normaliseTrackId } from './leaderboard.js';
+import { loadEntryGhost, loadTrackLeaderboard, normaliseTrackId } from './leaderboard.js';
 import { loadArcadeUser } from './user.js';
 
 // ═══════════════════════════════════════════════════════
@@ -94,12 +94,8 @@ export async function setupGhostReplayFromTrack(trackId){
   clearGhostVisual();
   if(onlineGhostEnabled&&trackId){
     const data=await loadTrackLeaderboard(trackId,{force:true,limit:Math.max(10,onlineGhostCount*4),trackName:state.trkData&&state.trkData.name});
-    for(const entry of data.entries){
-      if(ghostReplays.length>=onlineGhostCount)break;
-      if(entry.ghost_data&&Array.isArray(entry.ghost_data.frames)&&entry.ghost_data.frames.length>1){
-        ghostReplays.push(entry.ghost_data);
-      }
-    }
+    const wanted=data.entries.filter(entry=>entry.hasGhost).slice(0,onlineGhostCount);
+    ghostReplays=(await Promise.all(wanted.map(loadEntryGhost))).filter(Boolean);
   }
   ghostReplays.slice(0,10).forEach((replay,idx)=>addGhostVisual(replay,idx));
 }

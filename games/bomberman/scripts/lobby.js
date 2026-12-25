@@ -5,7 +5,8 @@ import { GlobalSimulation }  from './global-sim.js';
 import { LocalSimulation }   from './local-sim.js';
 import { AIPlayer, BOT_NAMES } from './ai.js';
 import { SoundSystem }       from './sound.js';
-import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from './supabase.js';
+import { api, currentUser } from '../../scripts/account.js';
+import { rooms } from '../../scripts/rooms.js';
 
 // ─── URL params ───────────────────────────────────────────────────────────────
 const params     = new URLSearchParams(location.search);
@@ -111,65 +112,32 @@ function hostSyncRoster() {
   for (const e of roster) e.inGame = roomGameRunning && partIds.has(e.id);
   net.sendLobbyState(roster, roomGameRunning);
   renderRoster();
-  if (!isPrivate) dbUpdatePlayerCount(realPlayerCount());
+  listRoom({ player_count: realPlayerCount() });
 }
 
-// ─── Room database helpers ────────────────────────────────────────────────────
-async function dbRegisterRoom() {
+// ─── Public room list ─────────────────────────────────────────────────────────
+// A public room stands in the player list of 'bomberman:open' for as long as its host is here.
+let openList = null;
+const listing = { code: roomCode, host_name: playerName, player_count: 1, status: 'waiting' };
+function listRoom(change) {
   if (!isHost || isPrivate) return;
-  await supabase.from('bomberman_rooms').upsert(
-    { code: roomCode, host_name: playerName, player_count: 1, status: 'waiting' },
-    { onConflict: 'code' }
-  );
+  Object.assign(listing, change);
+  if (!openList) openList = rooms.channel('bomberman:open', { config: { presence: { key: net.myId } } }).subscribe();
+  openList.track({ ...listing });
 }
-async function dbUpdatePlayerCount(n) {
-  if (!isHost || isPrivate) return;
-  await supabase.from('bomberman_rooms').update({ player_count: n }).eq('code', roomCode);
-}
-async function dbMarkStarted() {
-  if (!isHost || isPrivate) return;
-  await supabase.from('bomberman_rooms').update({ status: 'started' }).eq('code', roomCode);
-}
-async function dbDeleteRoom() {
-  if (isPrivate) return;
-  await supabase.from('bomberman_rooms').delete().eq('code', roomCode);
-}
-function dbDeleteRoomBeacon() {
-  if (isPrivate) return;
-  try {
-    fetch(`${SUPABASE_URL}/rest/v1/bomberman_rooms?code=eq.${roomCode}`, {
-      method: 'DELETE',
-      headers: {
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-      },
-      keepalive: true,
-    });
-  } catch { /* ignore */ }
+function unlistRoom() {
+  openList?.unsubscribe();
+  openList = null;
 }
 
 // ─── Global leaderboard ───────────────────────────────────────────────────────
-async function saveGlobalScore(name, pts) {
-  if (pts <= 0) return;
-  try {
-    const { data: existing } = await supabase
-      .from('bomberman_scores').select('id, score').eq('player_name', name).maybeSingle();
-    if (existing) {
-      await supabase.from('bomberman_scores')
-        .update({ score: existing.score + pts, last_updated: new Date().toISOString() })
-        .eq('id', existing.id);
-    } else {
-      await supabase.from('bomberman_scores').insert({ player_name: name, score: pts });
-    }
-  } catch (e) { console.warn('Could not save global score:', e); }
+async function saveGlobalScore(pts) {
+  if (pts <= 0 || !currentUser()) return;
+  try { await api('/points/bomber', { method: 'POST', body: { points: pts } }); } catch (e) { console.warn('Could not save global score:', e); }
 }
 async function loadGlobalLeaderboard() {
   try {
-    const { data, error } = await supabase
-      .from('bomberman_scores').select('player_name, score')
-      .order('score', { ascending: false }).limit(10);
-    if (error) throw error;
-    return data || [];
+    return (await api('/points/bomber')).points.map(r => ({ player_name: r.username, score: r.total }));
   } catch (e) { console.warn('Could not load global leaderboard:', e); return []; }
 }
 function renderGlobalLeaderboard(rows) {
@@ -328,7 +296,7 @@ async function startRound(participants) {
   roomGameRunning  = true;
   amParticipant    = order.some(p => p.id === net.myId);
 
-  await dbMarkStarted();
+  listRoom({ status: 'started' });
   await net.sendGameStart(map, order, gridW, gridH);
   hostSyncRoster(); // mark 🎮 + push roster to spectators
   beginGame(map, order, gridW, gridH);
@@ -502,7 +470,7 @@ function handleGameEnd({ winnerId, scores }) {
     renderSessionLeaderboard();
     renderResultScores(gameScores, players);
     const myScore = gameScores.get(net.myId) || 0;
-    saveGlobalScore(playerName, myScore);
+    saveGlobalScore(myScore);
     globalSim.stop();
     globalSim = null;
     hostSyncRoster();
@@ -515,7 +483,7 @@ function handleGameEnd({ winnerId, scores }) {
     renderSessionLeaderboard();
     renderResultScores(gameScores, players);
     const myScore = gameScores.get(net.myId) || 0;
-    saveGlobalScore(playerName, myScore);
+    saveGlobalScore(myScore);
     localSim.stop();
     localSim = null;
   }
@@ -548,7 +516,7 @@ function returnToLobby() {
   }
   showSection('lobby');
   if (isHost) {
-    if (!isPrivate) dbRegisterRoom();
+    listRoom({ status: 'waiting' });
     hostSyncRoster();
   } else {
     renderRoster();
@@ -766,11 +734,7 @@ async function init() {
 
   // ── Presence: only for disconnect detection, NOT for join discovery ───────
   net.onPresenceLeave = leftPlayers => {
-    if (!isHost) {
-      const hostLeft = leftPlayers.some(p => p.isHost);
-      if (hostLeft && !gameRunning && !roomGameRunning) dbDeleteRoom();
-      return;
-    }
+    if (!isHost) return;
     // Remove only the specific players who left — never rebuild from presence
     // here, because presenceState() can be stale or empty right after a join.
     const leftIds = new Set(leftPlayers.map(p => p.id));
@@ -779,7 +743,7 @@ async function init() {
     roster = roster.filter(e => e.isAI || !leftIds.has(e.id));
     net.sendLobbyState(roster, roomGameRunning);
     renderRoster();
-    if (!isPrivate) dbUpdatePlayerCount(realPlayerCount());
+    listRoom({ player_count: realPlayerCount() });
   };
 
   net.onPlayerLeave = ({ id }) => {
@@ -787,7 +751,7 @@ async function init() {
     roster = roster.filter(e => e.id !== id);
     net.sendLobbyState(roster, roomGameRunning);
     renderRoster();
-    if (!isPrivate) dbUpdatePlayerCount(realPlayerCount());
+    listRoom({ player_count: realPlayerCount() });
   };
 
   // ── Join: use player_hello payload directly (bypasses presence timing race) ─
@@ -813,7 +777,7 @@ async function init() {
     }
     net.sendLobbyState(roster, roomGameRunning);
     renderRoster();
-    if (!isPrivate) dbUpdatePlayerCount(realPlayerCount());
+    listRoom({ player_count: realPlayerCount() });
   };
 
   net.onLobbyState = ({ roster: r, gameRunning: gr }) => {
@@ -859,7 +823,7 @@ async function init() {
   }
 
   if (isHost) {
-    await dbRegisterRoom();
+    listRoom();
     // Broadcast roster (host only so far) to any clients already in the channel.
     net.sendLobbyState(roster, roomGameRunning);
     // Periodic reconciliation: re-broadcast roster and use presence to catch
@@ -883,7 +847,7 @@ $('start-btn').addEventListener('click', startGame);
 $('back-btn').addEventListener('click', async e => {
   e.preventDefault();
   net.sendPlayerLeave(net.myId);
-  if (isHost) await dbDeleteRoom();
+  unlistRoom();
   await net.leave();
   location.href = 'index.html';
 });
@@ -930,8 +894,6 @@ $('copy-link-btn').addEventListener('click', async () => {
   } catch { /* ignore */ }
 });
 
-window.addEventListener('beforeunload', () => {
-  if (isHost) dbDeleteRoomBeacon();
-});
+window.addEventListener('pagehide', unlistRoom);
 
 init();

@@ -45,6 +45,9 @@ JSON. Signed-in calls send `Authorization: Bearer <device key>`.
 | `GET /api/maps` | | `maps` (names and owners only) |
 | `GET /api/maps/<id>` | | the map |
 | `PUT /api/maps/<id>` | the map | `id`, `updatedAt` |
+| `GET`, `PUT /api/tracks...` | | the same as maps, for F³ Racing tracks |
+| `GET /api/points/<game>` | | `points` (the top 10 totals) |
+| `POST /api/points/<game>` | `points` | `total` |
 | `GET /api/pawprints?limit=` | | `pawprints` |
 | `POST /api/pawprints` | `name`, `message` | the pawprint |
 
@@ -56,12 +59,14 @@ Games: `turborace` and `redmesa` keep one time per track, `reborn` one per track
     import { rooms } from '../../scripts/rooms.js';
     const channel = rooms.channel('bomberman:ABCD', { config: { presence: { key: myId } } });
 
-Limits: 32 players per room, 200 messages per second per player, 512 KB per message.
+A room named `<game>:open` is a game's list of open rooms: hosts put their room in the player list, everyone else just looks.
+
+Limits: 32 players per room (200 in `:open`), 200 messages per second per player, 512 KB per message.
 
 ## For the owner
 Run in `~/nele-arcade/server` with `~/.local/node/bin/node`:
 
-- `admin.js import` copies names, times, maps and pawprints from Supabase. Safe to run again; run it once more right before the games switch.
+- `admin.js import` copies names, times, maps, tracks and pawprints from Supabase. Safe to run again; run it once more right before the games switch.
 - `admin.js reset <username>` prints a new recovery code and signs that account out everywhere.
 - `admin.js old-maps <username>` gives the maps from before maps had owners to one player.
 - `admin.js unpaw <id>` removes a pawprint.

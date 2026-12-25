@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js';
+import { rooms } from '../../scripts/rooms.js';
 
 export class Network {
   constructor() {
@@ -30,7 +30,7 @@ export class Network {
   async joinRoom(roomCode, playerName, isHost) {
     this.roomCode = roomCode;
 
-    this.channel = supabase.channel(`bomberman:${roomCode}`, {
+    this.channel = rooms.channel(`bomberman:${roomCode}`, {
       config: {
         broadcast: { self: false },
         presence:  { key: this.myId },

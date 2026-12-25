@@ -32,6 +32,16 @@ async function readJson(req, max) {
 export function createApp(store, data, { origins }) {
   const limits = { register: limiter(10), recover: limiter(20), paw: limiter(10), score: limiter(200), map: limiter(60) };
 
+  const sharedRoutes = (kind) => ({
+    [`GET /api/${kind}`]: () => ({ [kind]: data.shared(kind) }),
+    [`GET /api/${kind}/:id`]: ({ args: [id] }) => new Raw(data.sharedOne(kind, id)),
+    [`PUT /api/${kind}/:id`]: async ({ args: [mapId], body, key }) => {
+      const { id } = store.who(key);
+      limits.map(id);
+      return data.share(id, kind, mapId, await body(MAP));
+    },
+  });
+
   const routes = {
     'GET /api/health': () => ({ ok: true }),
     'POST /api/register': async ({ body, ip }) => { limits.register(ip); return store.register((await body()).username); },
@@ -49,12 +59,14 @@ export function createApp(store, data, { origins }) {
     },
     'GET /api/ghosts/:id': ({ args: [id] }) => ({ ghost: data.ghost(id) }),
 
-    'GET /api/maps': () => ({ maps: data.maps() }),
-    'GET /api/maps/:id': ({ args: [id] }) => new Raw(data.map(id)),
-    'PUT /api/maps/:id': async ({ args: [mapId], body, key }) => {
+    ...sharedRoutes('maps'),
+    ...sharedRoutes('tracks'),
+
+    'GET /api/points/:game': ({ args: [game] }) => ({ points: data.points(game) }),
+    'POST /api/points/:game': async ({ args: [game], body, key }) => {
       const { id } = store.who(key);
-      limits.map(id);
-      return data.saveMap(id, mapId, await body(MAP));
+      limits.score(id);
+      return data.addPoints(id, game, (await body()).points);
     },
 
     'GET /api/pawprints': ({ query }) => ({ pawprints: data.pawprints(query.get('limit')) }),

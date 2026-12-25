@@ -6,8 +6,8 @@
   <title>Arcade</title>
   <link rel="icon" type="image/x-icon" href="../assets/icons/favicon.ico">
   <link rel="stylesheet" href="../styles/base.css">
-  <link rel="stylesheet" href="../styles/pages.css">
-  <script type="module" src="./scripts/arcade.js?v=2" defer></script>
+  <link rel="stylesheet" href="../styles/pages.css?v=2">
+  <script type="module" src="./scripts/arcade.js?v=3" defer></script>
   <script type="module" src="./scripts/game-versions.js"></script>
 </head>
 <body class="arcade">
@@ -23,10 +23,10 @@
   <main>
     <div class="intro">
       <h1>Arcade</h1>
-      <p>Pick a game and keep one account across all games.</p>
-      <div class="user-controls" id="user-controls" hidden>
+      <p>Pick a game and play. With a free account, your times and scores are saved online in all games.</p>
+      <div class="user-controls">
         <div id="user-pill" class="user-pill"></div>
-        <button type="button" id="account-manage-btn" class="link-button">Account options</button>
+        <button type="button" id="account-open" class="link-button">Log in or register</button>
       </div>
     </div>
     <section class="games" aria-label="Arcade game list">
@@ -87,65 +87,77 @@
     </section>
   </main>
 
-  <div class="auth-overlay" id="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-    <section id="auth-mode-card" class="auth-card">
-      <h2 id="auth-title">Welcome to Arcade</h2>
-      <p>Choose an option to continue.</p>
-      <div class="auth-actions auth-actions-stack">
-        <button type="button" data-auth-mode="login">Log in</button>
-        <button type="button" data-auth-mode="register">Register</button>
-        <button type="button" data-auth-mode="forgot">Forgot password</button>
+  <dialog class="auth-card" id="account-dialog" aria-label="Arcade account">
+    <section data-view="start">
+      <h2>Arcade account</h2>
+      <p>One account for all games. No email and no password: you pick a name and get a recovery code.</p>
+      <div class="auth-actions-stack">
+        <button type="button" class="main" data-go="register">Create an account</button>
+        <button type="button" data-go="recover">I have a recovery code</button>
+        <button type="button" data-close>Keep playing as a guest</button>
       </div>
+      <p class="auth-note">Had an account with a password? Your name and records are still here. You’ll get a recovery code by email; ask Nele if it hasn’t arrived.</p>
     </section>
 
-    <form id="auth-form" class="auth-card" hidden>
-      <h2 id="auth-form-title">Log in to Arcade</h2>
-      <p id="auth-form-subtitle">Use your account to stay logged in after refresh.</p>
-      <label>
-        Email
-        <input id="auth-email" type="email" maxlength="120" autocomplete="email" required>
+    <form data-view="register" id="register-form" hidden>
+      <h2>Create an account</h2>
+      <label>Username
+        <input required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.\-]+" title="Letters, numbers, dots, dashes and underscores" autocomplete="username" spellcheck="false">
       </label>
-      <label id="auth-username-label" hidden>
-        Username
-        <input id="auth-username" minlength="3" maxlength="24" autocomplete="username">
-      </label>
-      <label id="auth-password-label">
-        Password
-        <input id="auth-password" type="password" minlength="8" maxlength="72" autocomplete="current-password" required>
-      </label>
-      <button type="button" id="auth-forgot-password" class="plain">Forgot password?</button>
-      <p class="auth-note">Disclaimer: your email and username are saved for account login and profile lookup across games. Passwords are never stored in this site code and are handled securely by Supabase Auth.</p>
-
-      <div class="auth-actions">
-        <button type="submit" id="auth-submit">Log in</button>
-        <button type="button" id="auth-back">Back</button>
-      </div>
-      <p id="auth-feedback" aria-live="polite"></p>
+      <p class="auth-note">3 to 24 letters, numbers, dots, dashes or underscores. Everyone can see it on the leaderboards. That is all we ask for.</p>
+      <div class="auth-actions"><button type="submit" class="main">Create</button><button type="button" data-go="start">Back</button></div>
+      <p class="auth-say" aria-live="polite"></p>
     </form>
-  </div>
 
-  <div class="auth-overlay" id="account-overlay" role="dialog" aria-modal="true" aria-labelledby="account-title" hidden>
-    <section class="auth-card account-card">
-      <h2 id="account-title">Account options</h2>
-      <p>Manage your Arcade account settings.</p>
-      <div class="account-options">
-        <button type="button" id="change-password-btn">1: Change password</button>
-        <button type="button" id="change-username-btn">2: Change user name</button>
-        <button type="button" id="account-forgot-password-btn">3: Forgot password</button>
-        <button type="button" id="logout-btn">4: Log-out</button>
-      </div>
+    <form data-view="recover" id="recover-form" hidden>
+      <h2>Log in</h2>
+      <label>Recovery code
+        <input required placeholder="ABCD-EFGH-JKLM-NPQR" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </label>
+      <div class="auth-actions"><button type="submit" class="main">Log in</button><button type="button" data-go="start">Back</button></div>
+      <p class="auth-say" aria-live="polite"></p>
+    </form>
 
-      <form id="account-action-form" hidden>
-        <label id="account-action-label" for="account-action-input"></label>
-        <input id="account-action-input" type="text" minlength="3" maxlength="72" autocomplete="off">
-        <button type="submit" id="account-action-submit">Save</button>
-      </form>
-
-      <div class="auth-actions">
-        <button type="button" id="account-close-btn">Close</button>
-      </div>
-      <p id="account-feedback" aria-live="polite"></p>
+    <section data-view="code" hidden>
+      <h2>Save your recovery code</h2>
+      <p>This is the only way back into <strong id="code-name"></strong> on another device, or if this browser forgets you. It is shown only now.</p>
+      <p class="auth-code"><output id="code-text"></output> <button type="button" id="code-copy">Copy</button></p>
+      <p class="auth-note">Keep it like a password: whoever has it can use your account.</p>
+      <label class="auth-check"><input type="checkbox" id="code-saved"> I saved my code</label>
+      <div class="auth-actions"><button type="button" class="main" id="code-done" data-close disabled>Done</button></div>
     </section>
-  </div>
+
+    <section data-view="options" hidden>
+      <h2>Account options</h2>
+      <div class="auth-actions-stack">
+        <button type="button" data-go="rename">Change username</button>
+        <button type="button" data-go="renew">Get a new recovery code</button>
+        <button type="button" data-go="leave">Log out</button>
+        <button type="button" data-close>Close</button>
+      </div>
+    </section>
+
+    <form data-view="rename" id="rename-form" hidden>
+      <h2>Change username</h2>
+      <label>New username
+        <input required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.\-]+" title="Letters, numbers, dots, dashes and underscores" autocomplete="username" spellcheck="false">
+      </label>
+      <div class="auth-actions"><button type="submit" class="main">Change</button><button type="button" data-go="options">Back</button></div>
+      <p class="auth-say" aria-live="polite"></p>
+    </form>
+
+    <section data-view="renew" hidden>
+      <h2>Get a new recovery code?</h2>
+      <p>Your old code stops working.</p>
+      <div class="auth-actions"><button type="button" class="main" id="new-code">Get a new code</button><button type="button" data-go="options">Back</button></div>
+      <p class="auth-say" id="options-say" aria-live="polite"></p>
+    </section>
+
+    <section data-view="leave" hidden>
+      <h2>Log out?</h2>
+      <p>You need your recovery code to log in again. If you don’t have it, get a new one first.</p>
+      <div class="auth-actions"><button type="button" class="main" id="logout-now">Log out</button><button type="button" data-go="options">Back</button></div>
+    </section>
+  </dialog>
 </body>
 </html>
