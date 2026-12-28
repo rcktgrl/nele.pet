@@ -17,6 +17,7 @@
 #elim { position: absolute; right: 32px; top: 304px; /* under the list of drivers */ display: grid; gap: 4px; justify-items: end; text-shadow: none; }
 #elim p { margin: 0; padding: 7px 16px 8px 13px; display: grid; background: #0d0f12d9; border-left: 6px solid var(--c); max-width: 44vw; }
 #elim b { font: italic 900 20px/1.2 Mont; color: #f4f1ea; }
+#elim .out b { color: #ffb21a; }
 #elim span { font-size: 15px; color: #c7ccd3; }
 #elim span:empty { display: none; }
 #order { position: absolute; right: 32px; top: 28px; list-style: none; padding: 0; gap: 3px; width: 236px; } #order li { display: grid; grid-template-columns: 22px 6px 1fr auto; gap: 10px; align-items: center; padding: 4px 12px 4px 10px; background: #0d0f12a6; text-shadow: none; } #order i { width: 6px; height: 18px; } #order em { font-style: normal; color: #c7ccd3; font-size: 14px; } #order .me { background: #f4f1ea; color: #0d0f12; } #order b { text-align: right; }
@@ -146,3 +147,4 @@ ol.weeks { list-style: none; margin: 0; padding: 0; } ol.weeks li { display: gri
 [data-players="4"] .pane:nth-child(even) .view { left: auto; right: 22px; justify-content: flex-end; } [data-players="4"] .pane:nth-child(odd) .low .drive { right: auto; left: 0; justify-content: flex-start; } [data-players="4"] .pane:nth-child(-n+2) .item { bottom: calc(10vh + 22px); } /* above the map in the middle */
 #veil .ends { flex-wrap: wrap; }
 .split #elim { right: auto; left: 50%; top: 64px; transform: translateX(-50%); justify-items: center; }
+#set #haptics-help.haptics-help { grid-column: 1 / -1; max-width: 540px; margin: 0; font-size: 14px; line-height: 1.45; color: #c9ced6; } #set #haptics-help a { color: #ffb21a; }
