@@ -49,3 +49,7 @@ Button names follow the Xbox layout.
 | Look around | Right stick |
 | Look back | Click right stick |
 | Reset car | View / Back / Select |
+
+## Changing keys in the game
+
+Open the game's options and choose **Edit keys**. Changes are saved in your browser only. Gamepad buttons can't be changed there.
