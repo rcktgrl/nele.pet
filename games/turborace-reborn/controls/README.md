@@ -18,6 +18,8 @@ WASD and the arrow keys both work.
 | Look back | B |
 | Reset car | R |
 
+**Drift aid** (in Settings, on by default) starts and holds drifts for you. With it off, the slide button only locks the rear wheels, and a brake tap on touch screens does not start a drift.
+
 ## Two players sharing a keyboard
 
 | Action | Player on WASD | Player on arrows |
