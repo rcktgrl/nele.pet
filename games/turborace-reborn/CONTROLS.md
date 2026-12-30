@@ -1,0 +1,51 @@
+# Turbo Race: Reborn controls
+
+## One player (keyboard)
+
+WASD and the arrow keys both work.
+
+| Action | Keys |
+|---|---|
+| Throttle | W or ↑ |
+| Brake | S or ↓ |
+| Steer | A / D or ← / → |
+| Slide | Tap brake in a corner |
+| Gear down / up | Q / E |
+| Boost | Shift (left or right) |
+| Other ability | F |
+| Next item | X |
+| Change camera view | C |
+| Look back | B |
+| Reset car | R |
+
+## Two players sharing a keyboard
+
+| Action | Player on WASD | Player on arrows |
+|---|---|---|
+| Throttle | W | ↑ |
+| Brake | S | ↓ |
+| Steer | A / D | ← / → |
+| Gear down / up | Q / E | Page Down / Page Up, or Numpad 7 / 9 |
+| Boost | Left Shift | Right Shift |
+| Other ability | F | / or Numpad 0 |
+| Next item | X | ' or Numpad . |
+| Change camera view | C | . or Numpad 1 |
+| Look back | B | , or Numpad 3 |
+| Reset car | R | Enter |
+
+## Gamepad
+
+Button names follow the Xbox layout.
+
+| Action | Control |
+|---|---|
+| Throttle | Right trigger |
+| Brake | Left trigger |
+| Steer | Left stick |
+| Gear down / up | LB / RB |
+| Boost | B |
+| Next item | A |
+| Change camera view | Y |
+| Look around | Right stick |
+| Look back | Click right stick |
+| Reset car | View / Back / Select |
