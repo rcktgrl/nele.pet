@@ -148,3 +148,4 @@ ol.weeks { list-style: none; margin: 0; padding: 0; } ol.weeks li { display: gri
 #veil .ends { flex-wrap: wrap; }
 .split #elim { right: auto; left: 50%; top: 64px; transform: translateX(-50%); justify-items: center; }
 #set #haptics-help.haptics-help { grid-column: 1 / -1; max-width: 540px; margin: 0; font-size: 14px; line-height: 1.45; color: #c9ced6; } #set #haptics-help a { color: #ffb21a; }
+#cars button { position: relative; } #cars .train { position: absolute; top: 7px; right: 8px; width: 22px; height: 33px; pointer-events: none; } #cars .train .body { fill: none; stroke: currentColor; stroke-opacity: .35; } #cars .train .driven { fill: currentColor; } #cars .train .free { fill: none; stroke: currentColor; stroke-opacity: .55; } #cars .train .engine { fill: #e8890c; }
