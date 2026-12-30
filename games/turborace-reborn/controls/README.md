@@ -9,7 +9,7 @@ WASD and the arrow keys both work.
 | Throttle | W or ↑ |
 | Brake | S or ↓ |
 | Steer | A / D or ← / → |
-| Slide / drift | Hold Space in a corner |
+| Slide / drift | Hold Space in a corner (also brakes the rear wheels) |
 | Gear down / up | Q / E |
 | Boost | Shift (left or right) |
 | Other ability | F |
@@ -54,4 +54,4 @@ Button names follow the Xbox layout.
 
 ## Changing controls in the game
 
-Open the game's options and choose **Edit controls**. Changes are saved in your browser only. Gamepad buttons can be changed too; the sticks can't. Touch screens still slide with a brake tap.
+Open the game's options and choose **Edit controls**. Changes are saved in your browser only. Gamepad buttons can be changed too; the sticks can't. Holding the slide button also brakes the rear wheels. Touch screens still slide with a brake tap.
