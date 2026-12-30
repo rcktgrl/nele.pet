@@ -1,17 +1,20 @@
-// "Edit keys" screen: changes KEYS from bindings.js while the game runs and remembers it in this browser.
-import { KEYS, KEY_LABELS } from './bindings.js';
+// "Edit controls" screen: changes KEYS and PAD_BUTTONS from bindings.js while the game runs and remembers it in this browser.
+import { KEYS, KEY_LABELS, PAD_BUTTONS } from './bindings.js';
 
 const SAVE = 'trr.keys';
 const DEFAULT_KEYS = structuredClone(KEYS);
 const DEFAULT_LABELS = structuredClone(KEY_LABELS);
-const SCHEMES = { any: 'One player', wasd: 'Two players: left side', arrows: 'Two players: right side' };
-const ACTIONS = { gas: 'Throttle', brake: 'Brake', left: 'Steer left', right: 'Steer right', down: 'Gear down',
+const PAD_SAVE = 'trr.pad';
+const DEFAULT_PAD = { ...PAD_BUTTONS };
+const PAD_NAMES = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'Left stick click', 'Right stick click', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right'];
+const SCHEMES = { pad: 'Gamepad', any: 'One player', wasd: 'Two players: left side', arrows: 'Two players: right side' };
+const ACTIONS = { gas: 'Throttle', brake: 'Brake', slide: 'Slide / drift', left: 'Steer left', right: 'Steer right', down: 'Gear down',
   up: 'Gear up', boost: 'Boost', other: 'Other ability', next: 'Next item', view: 'Camera view', back: 'Look back', reset: 'Reset car' };
 const NAMES = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ShiftLeft: 'Left Shift', ShiftRight: 'Right Shift' };
 const name = (code) => NAMES[code] ?? code.replace(/^(Key|Digit)/, '').replace(/^Numpad/, 'Num ');
 
 let scheme = 'any';
-let waiting = null; // the action waiting for a key press
+let waiting = null; // the action waiting for a key or button press
 
 function relabel() {
   for (const s of Object.keys(KEY_LABELS)) {
@@ -20,7 +23,7 @@ function relabel() {
     const set = (label, ...acts) => { KEY_LABELS[s][label] = same(...acts) ? DEFAULT_LABELS[s][label] : acts.map(show).join(' '); };
     set('steer', 'left', 'right');
     set('gears', 'down', 'up');
-    for (const a of ['gas', 'brake', 'boost', 'other', 'next', 'view', 'back', 'reset']) set(a, a);
+    for (const a of ['gas', 'brake', 'slide', 'boost', 'other', 'next', 'view', 'back', 'reset']) set(a, a);
   }
 }
 
@@ -34,6 +37,38 @@ try {
   for (const s in KEYS) for (const a in KEYS[s]) if (Array.isArray(saved?.[s]?.[a])) KEYS[s][a] = saved[s][a];
   relabel();
 } catch { /* nothing saved, or unreadable: keep the defaults */ }
+
+try {
+  const saved = JSON.parse(localStorage.getItem(PAD_SAVE));
+  for (const a of [...Object.keys(DEFAULT_PAD), 'other']) if (Number.isInteger(saved?.[a])) PAD_BUTTONS[a] = saved[a];
+} catch { /* nothing saved */ }
+
+function savePad() {
+  try { localStorage.setItem(PAD_SAVE, JSON.stringify(PAD_BUTTONS)); } catch { /* lasts until reload */ }
+}
+
+const pressed = () => [...navigator.getGamepads()].flatMap((p) => p?.buttons.flatMap((b, i) => (b.pressed ? [i] : [])) ?? []);
+
+// Wait for a button that was not already held down when the player clicked.
+function listen(action) {
+  let held = pressed();
+  const poll = () => {
+    if (!dialog.open || waiting !== action || scheme !== 'pad') return;
+    const now = pressed();
+    const hit = now.find((i) => !held.includes(i));
+    held = now;
+    if (hit === undefined) return void requestAnimationFrame(poll);
+    // Menu (9) is left alone so the game can still be paused.
+    if (hit !== 9) {
+      for (const a in PAD_BUTTONS) if (PAD_BUTTONS[a] === hit) PAD_BUTTONS[a] = -1;
+      PAD_BUTTONS[action] = hit;
+      savePad();
+    }
+    waiting = null;
+    draw();
+  };
+  requestAnimationFrame(poll);
+}
 
 const style = document.createElement('style');
 style.textContent = `
@@ -60,21 +95,25 @@ function button(text, onclick) {
 
 function draw() {
   const title = document.createElement('h2');
-  title.textContent = 'Edit keys';
+  title.textContent = 'Edit controls';
   const pick = document.createElement('select');
   for (const [value, text] of Object.entries(SCHEMES)) pick.add(new Option(text, value, false, value === scheme));
   pick.onchange = () => { scheme = pick.value; waiting = null; draw(); };
-  const rows = Object.entries(ACTIONS).map(([action, text]) => {
+  const rows = Object.entries(ACTIONS).filter(([a]) => scheme !== 'pad' || a in DEFAULT_PAD || a === 'other').map(([action, text]) => {
     const row = document.createElement('div');
     row.className = 'row';
-    const keys = KEYS[scheme][action].map(name).join(' or ') || 'Not set';
-    row.append(text, button(waiting === action ? 'Press a key…' : keys, () => { waiting = action; draw(); }));
+    const pad = scheme === 'pad';
+    const keys = pad ? PAD_NAMES[PAD_BUTTONS[action]] ?? 'Not set' : KEYS[scheme][action].map(name).join(' or ') || 'Not set';
+    row.append(text, button(waiting === action ? `Press a ${pad ? 'button' : 'key'}…` : keys, () => { waiting = action; draw(); if (pad) listen(action); }));
     return row;
   });
   const ends = document.createElement('div');
   ends.className = 'row';
   ends.append(
-    button('Restore defaults', () => { Object.assign(KEYS[scheme], structuredClone(DEFAULT_KEYS[scheme])); waiting = null; save(); draw(); }),
+    button('Restore defaults', () => { waiting = null;
+      if (scheme === 'pad') { delete PAD_BUTTONS.other; Object.assign(PAD_BUTTONS, DEFAULT_PAD); savePad(); }
+      else { Object.assign(KEYS[scheme], structuredClone(DEFAULT_KEYS[scheme])); save(); }
+      draw(); }),
     button('Done', () => dialog.close()),
   );
   dialog.replaceChildren(title, pick, ...rows, ends);
@@ -85,6 +124,7 @@ addEventListener('keydown', (e) => {
   if (!dialog.open) return;
   e.stopImmediatePropagation();
   if (!waiting) return;
+  if (scheme === 'pad') { if (e.code === 'Escape') { waiting = null; draw(); } return; }
   e.preventDefault();
   if (e.code !== 'Escape' && e.code !== 'Tab' && e.code) {
     for (const a in KEYS[scheme]) KEYS[scheme][a] = KEYS[scheme][a].filter((c) => c !== e.code);
@@ -97,7 +137,7 @@ addEventListener('keydown', (e) => {
 
 // The game fills its settings panel (#set) itself, so add our button whenever it does.
 const panel = document.getElementById('set');
-const open = button('Edit keys', () => { draw(); dialog.showModal(); });
+const open = button('Edit controls', () => { draw(); dialog.showModal(); });
 const addButton = () => { if (panel.childElementCount && !panel.contains(open)) panel.prepend(open); };
 new MutationObserver(addButton).observe(panel, { childList: true });
 addButton();

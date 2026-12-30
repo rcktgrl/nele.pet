@@ -9,7 +9,7 @@ WASD and the arrow keys both work.
 | Throttle | W or ↑ |
 | Brake | S or ↓ |
 | Steer | A / D or ← / → |
-| Slide | Tap brake in a corner |
+| Slide / drift | Hold Space in a corner |
 | Gear down / up | Q / E |
 | Boost | Shift (left or right) |
 | Other ability | F |
@@ -24,6 +24,7 @@ WASD and the arrow keys both work.
 |---|---|---|
 | Throttle | W | ↑ |
 | Brake | S | ↓ |
+| Slide / drift | Space | End or Numpad 2 |
 | Steer | A / D | ← / → |
 | Gear down / up | Q / E | Page Down / Page Up, or Numpad 7 / 9 |
 | Boost | Left Shift | Right Shift |
@@ -41,6 +42,7 @@ Button names follow the Xbox layout.
 |---|---|
 | Throttle | Right trigger |
 | Brake | Left trigger |
+| Slide / drift | Left stick click |
 | Steer | Left stick |
 | Gear down / up | LB / RB |
 | Boost | B |
@@ -50,6 +52,6 @@ Button names follow the Xbox layout.
 | Look back | Click right stick |
 | Reset car | View / Back / Select |
 
-## Changing keys in the game
+## Changing controls in the game
 
-Open the game's options and choose **Edit keys**. Changes are saved in your browser only. Gamepad buttons can't be changed there.
+Open the game's options and choose **Edit controls**. Changes are saved in your browser only. Gamepad buttons can be changed too; the sticks can't. Touch screens still slide with a brake tap.
