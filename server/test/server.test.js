@@ -120,6 +120,12 @@ test('the guestbook takes pawprints and can lose one', async () => {
   assert.equal((await call('POST', '/api/pawprints', { name: 'Tiger' })).status, 400);
   const paw = await call('POST', '/api/pawprints', { name: 'Tiger', message: 'hi: hello' });
   assert.equal((await call('GET', '/api/pawprints')).pawprints[0].message, 'Tiger: hi: hello');
+  assert.equal(paw.colour, null);
+  const pink = await call('POST', '/api/pawprints', { name: 'Tiger', message: 'pink', colour: 'pink' });
+  assert.equal((await call('GET', '/api/pawprints')).pawprints.find((p) => p.id === pink.id).colour, 'pink');
+  const odd = await call('POST', '/api/pawprints', { name: 'Tiger', message: 'odd', colour: 'url(x)' });
+  assert.equal(odd.colour, null);
+  for (const p of [pink, odd]) data.removePawprint(p.id);
   assert.equal(data.removePawprint(paw.id), true);
   assert.equal((await call('GET', '/api/pawprints')).pawprints.length, 0);
   stop();
