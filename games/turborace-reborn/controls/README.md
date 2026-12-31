@@ -44,15 +44,16 @@ Button names follow the Xbox layout.
 |---|---|
 | Throttle | Right trigger |
 | Brake | Left trigger |
-| Slide / drift | Left stick click |
+| Slide / drift | Hold A |
 | Steer | Left stick |
 | Gear down / up | LB / RB |
-| Boost | B |
-| Next item | A |
+| Ability: boost, launch an item | X |
+| Next item (races with items) | B |
 | Change camera view | Y |
 | Look around | Right stick |
 | Look back | Click right stick |
-| Reset car | View / Back / Select |
+| Reset car, restart the lap | D-pad down |
+| Show the controls | View / Back / Select |
 
 ## Changing controls in the game
 
