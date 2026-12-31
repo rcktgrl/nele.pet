@@ -71,6 +71,7 @@ button { cursor: pointer; }
   .top nav { flex: 1 0 100%; margin: 0 -7px; gap: 0; flex-wrap: nowrap; justify-content: space-between; }
   .top a, .top button { padding: 10px 7px; font-size: clamp(14px, 4.2vw, 17px); }
 }
+@media (max-width: 350px) { .top nav { flex-wrap: wrap; justify-content: flex-start; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .link-button { transition: none; }

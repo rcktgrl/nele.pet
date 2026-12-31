@@ -5,7 +5,7 @@
  * message that gets stored on the arcade server (server/) and displayed to everyone.
  *
  * Features:
- * - Fetches the 10 most recent entries and renders them in the panel.
+ * - Fetches the most recent entries (10 unless told otherwise) and renders them in the panel.
  * - Validates the name and message fields before submitting.
  * - Supports a "Name: message" pattern so visitors who put everything in the
  *   message box still get a proper name extracted.
@@ -95,6 +95,10 @@ function normalisePawPrint(pawPrint) {
  * @param {HTMLElement} options.openButton      - Button that opens the panel.
  * @param {HTMLElement} options.closeButton     - Button that closes the panel.
  * @param {HTMLElement} options.panelElement    - The panel container element.
+ * @param {number}      [options.limit]         - How many entries to show (the server gives 100 at most).
+ * @param {(entry: { name: string, message: string, date: string }) => HTMLElement} [options.drawEntry]
+ *   Draws one entry; without it an entry is a plain "name: message" box.
+ * @param {boolean}     [options.openNow]       - Load the entries right away, for a page without an open button.
  * @returns {() => void} A cleanup function that removes all added listeners.
  */
 export function initPawprints({
@@ -106,6 +110,9 @@ export function initPawprints({
   openButton,
   closeButton,
   panelElement,
+  limit = 10,
+  drawEntry,
+  openNow = false,
 }) {
   // Both the list and panel are required for the feature to make sense.
   if (!listElement || !panelElement) {
@@ -141,6 +148,11 @@ export function initPawprints({
     pawPrints.forEach((rawEntry) => {
       const { name, message } = normalisePawPrint(rawEntry);
 
+      if (drawEntry) {
+        listElement.appendChild(drawEntry({ name, message, date: rawEntry.created_at }));
+        return;
+      }
+
       const container     = document.createElement('div');
       container.className = 'textbox';
       container.innerHTML = `<p><strong>${escapeHTML(name)}</strong>: ${escapeHTML(message)}</p>`;
@@ -167,7 +179,7 @@ export function initPawprints({
 
     let entries;
     try {
-      const response = await fetch(`${PAWPRINTS_URL}?limit=10`);
+      const response = await fetch(`${PAWPRINTS_URL}?limit=${limit}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       entries = (await response.json()).pawprints;
     } catch (error) {
@@ -281,6 +293,10 @@ export function initPawprints({
   openButton?.addEventListener('click', openPanel);
   closeButton?.addEventListener('click', closePanel);
   submitButton?.addEventListener('click', handleSubmit);
+
+  if (openNow) {
+    openPanel();
+  }
 
   // ---------------------------------------------------------------------------
   // Cleanup

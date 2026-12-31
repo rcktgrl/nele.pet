@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Puppy pillow fortress – Pawprints</title>
+  <link rel="icon" type="image/x-icon" href="../assets/icons/favicon.ico">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/pages.css?v=4">
+</head>
+<body>
+  <header class="top">
+    <nav aria-label="Pages">
+      <a href="../flat.html">Home</a>
+      <a href="../pages/blog.html">Blog</a>
+      <a href="../pages/story.html">Story</a>
+      <a href="../games/index.html">Arcade</a>
+      <a href="../pages/gallery.html">Gallery</a>
+      <a href="../pages/pawprints.html" aria-current="page">Paws</a>
+    </nav>
+  </header>
+  <main>
+    <div class="intro intro--paws">
+      <div>
+        <h1>Pawprints</h1>
+        <p>Everybody who came by and left a paw on the board. Add yours!</p>
+      </div>
+      <form id="paw-form" class="paw-form">
+        <label for="paw-name">Your name</label>
+        <input id="paw-name" maxlength="50" autocomplete="nickname" />
+        <label for="paw-input">Say something cute (max 100 characters)</label>
+        <textarea id="paw-input" maxlength="100"></textarea>
+        <button type="submit" id="paw-submit" class="link-button">Leave a paw print</button>
+        <div id="paw-feedback" role="status"></div>
+      </form>
+    </div>
+    <div id="paw-prints" class="paws"></div>
+  </main>
+  <footer class="end">Thanks for stopping by, have a treat on your way out! 🍪</footer>
+
+  <script type="module" src="../scripts/pawprints-page.js"></script>
+</body>
+</html>

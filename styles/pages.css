@@ -36,6 +36,23 @@ a { color: var(--pink); }
 .arrow:hover { background: var(--pink); color: var(--ink); }
 .arrow svg { display: block; width: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
+/* ---- pawprints ---- */
+.intro--paws { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 36px clamp(32px, 6vw, 96px); align-items: center; }
+.paw-form { padding: 10px 26px 26px; border-radius: 14px; background: var(--mist); color: var(--ink); color-scheme: light; }
+.paw-form label { display: block; margin-top: 16px; font-weight: 700; }
+.paw-form input, .paw-form textarea { display: block; width: 100%; margin-top: 4px; padding: 11px 12px; border: 2px solid #9a78cc; border-radius: 8px; background: #fff; }
+.paw-form textarea { height: 92px; resize: vertical; }
+.paw-form .link-button { margin-top: 16px; background: var(--plum); color: #fff; }
+.paw-form .link-button:hover { background: var(--violet); }
+#paw-feedback:not(:empty) { margin-top: 12px; font-weight: 700; }
+.paws { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 40px clamp(24px, 3vw, 48px); padding: clamp(36px, 5vw, 72px) var(--side) clamp(52px, 7vw, 104px); }
+.paw { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 18px; align-items: start; overflow-wrap: anywhere; }
+.paw svg { width: 52px; fill: var(--paw); transform: rotate(var(--tilt)); }
+.paw__text { font-size: 20px; line-height: 1.4; }
+.paw__who { margin-top: 6px; font-size: 16px; color: var(--lilac); }
+.paw__who b { margin-right: 6px; }
+.paw__who time { white-space: nowrap; opacity: .8; }
+
 /* ---- arcade ---- */
 [hidden] { display: none !important; }
 .arcade .top { position: relative; z-index: 50; padding-bottom: 14px; } /* stays usable above the login window */
@@ -82,6 +99,8 @@ a { color: var(--pink); }
   .posts h2 { grid-row: auto; }
   .intro p { font-size: 19px; }
   .sheet section { font-size: 19px; }
+  .intro--paws { grid-template-columns: minmax(0, 1fr); }
+  .paws { gap: 30px; }
   .games { grid-template-columns: minmax(0, 1fr); }
   .gallery-grid__item { flex-basis: 100%; max-width: none; }
   .lightbox__bar { flex-wrap: wrap; }
