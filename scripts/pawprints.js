@@ -96,8 +96,9 @@ function normalisePawPrint(pawPrint) {
  * @param {HTMLElement} options.closeButton     - Button that closes the panel.
  * @param {HTMLElement} options.panelElement    - The panel container element.
  * @param {number}      [options.limit]         - How many entries to show (the server gives 100 at most).
- * @param {(entry: { name: string, message: string, date: string }) => HTMLElement} [options.drawEntry]
+ * @param {(entry: { name: string, message: string, date: string, colour?: string }) => HTMLElement} [options.drawEntry]
  *   Draws one entry; without it an entry is a plain "name: message" box.
+ * @param {() => string} [options.pickedColour] - The paw colour the visitor picked, sent along with the entry.
  * @param {boolean}     [options.openNow]       - Load the entries right away, for a page without an open button.
  * @returns {() => void} A cleanup function that removes all added listeners.
  */
@@ -112,6 +113,7 @@ export function initPawprints({
   panelElement,
   limit = 10,
   drawEntry,
+  pickedColour,
   openNow = false,
 }) {
   // Both the list and panel are required for the feature to make sense.
@@ -149,7 +151,7 @@ export function initPawprints({
       const { name, message } = normalisePawPrint(rawEntry);
 
       if (drawEntry) {
-        listElement.appendChild(drawEntry({ name, message, date: rawEntry.created_at }));
+        listElement.appendChild(drawEntry({ name, message, date: rawEntry.created_at, colour: rawEntry.colour }));
         return;
       }
 
@@ -263,7 +265,7 @@ export function initPawprints({
       const response = await fetch(PAWPRINTS_URL, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name, message }),
+        body: JSON.stringify({ name, message, colour: pickedColour?.() }),
       });
       if (!response.ok) throw new Error((await response.json()).error);
     } catch (error) {

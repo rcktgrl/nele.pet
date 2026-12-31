@@ -8,6 +8,8 @@ export const GAMES = {
   reborn: { perCar: true, min: 20000, max: 1200000 },
   redmesa: { perCar: false, min: 5000, max: 3600000 },
 };
+// The paws a visitor can pick (same names as in scripts/pawprints-page.js).
+const PAW_COLOURS = ['purple', 'pink', 'blue', 'yellow', 'green', 'red'];
 const MAX_GHOST = 400000;
 const MAX_MAP = 4000000;
 const MAPS_PER_PLAYER = 40; // of each kind
@@ -63,11 +65,14 @@ export function openData(db) {
     create table if not exists pawprints (
       id text primary key,
       message text not null,
-      created_at text not null
+      created_at text not null,
+      colour text   -- null: nobody picked one
     );`);
   const q = (sql) => db.prepare(sql);
   // Databases from before tracks were shared too
   if (!q("select 1 from pragma_table_info('maps') where name = 'kind'").get()) db.exec("alter table maps add column kind text not null default 'maps'");
+  // ... and from before a pawprint had a colour
+  if (!q("select 1 from pragma_table_info('pawprints') where name = 'colour'").get()) db.exec('alter table pawprints add column colour text');
 
   function board(game, track) {
     if (!Object.hasOwn(GAMES, game)) throw new Fail(404, 'No such game.');
@@ -177,14 +182,14 @@ export function openData(db) {
     // No visitor addresses here, on purpose.
     pawprints(limit) {
       const n = Math.min(Math.max(Math.trunc(Number(limit)) || 10, 1), 100);
-      return q('select id, message, created_at from pawprints order by created_at desc limit ?').all(n);
+      return q('select id, message, created_at, colour from pawprints order by created_at desc limit ?').all(n);
     },
-    addPawprint({ name, message } = {}) {
+    addPawprint({ name, message, colour } = {}) {
       const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
       const who = clean(name, 50), what = clean(message, 100);
       if (!who || !what) throw new Fail(400, 'A paw print needs a name and a message.');
-      const row = { id: randomUUID(), message: `${who}: ${what}`, created_at: new Date().toISOString() };
-      q('insert into pawprints (id, message, created_at) values (?, ?, ?)').run(row.id, row.message, row.created_at);
+      const row = { id: randomUUID(), message: `${who}: ${what}`, created_at: new Date().toISOString(), colour: PAW_COLOURS.includes(colour) ? colour : null };
+      q('insert into pawprints (id, message, created_at, colour) values (?, ?, ?, ?)').run(row.id, row.message, row.created_at, row.colour);
       return row;
     },
 

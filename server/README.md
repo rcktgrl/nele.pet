@@ -51,7 +51,7 @@ JSON. Signed-in calls send `Authorization: Bearer <device key>`.
 | `GET /api/plays` | | `plays` (times each game was opened from the arcade page) |
 | `POST /api/plays/<game>` | | `ok` |
 | `GET /api/pawprints?limit=` | | `pawprints` |
-| `POST /api/pawprints` | `name`, `message` | the pawprint |
+| `POST /api/pawprints` | `name`, `message`, `colour` (optional: purple, pink, blue, yellow, green, red) | the pawprint |
 
 Games: `turborace` and `redmesa` keep one time per track, `reborn` one per track and car. New games go in `GAMES` in `data.js`.
 
