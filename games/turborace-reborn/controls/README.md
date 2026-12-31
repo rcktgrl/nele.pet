@@ -17,6 +17,7 @@ WASD and the arrow keys both work.
 | Change camera view | C |
 | Look back | B |
 | Reset car | R |
+| Show the controls | T |
 
 **Drift aid** (in Settings, on by default) starts and holds drifts for you. With it off, the slide button only locks the rear wheels, and a brake tap on touch screens does not start a drift.
 
@@ -35,6 +36,7 @@ WASD and the arrow keys both work.
 | Change camera view | C | . or Numpad 1 |
 | Look back | B | , or Numpad 3 |
 | Reset car | R | Enter |
+| Show the controls | T | P |
 
 ## Gamepad
 
