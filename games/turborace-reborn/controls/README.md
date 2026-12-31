@@ -44,11 +44,11 @@ Button names follow the Xbox layout.
 |---|---|
 | Throttle | Right trigger |
 | Brake | Left trigger |
-| Slide / drift | Left stick click |
+| Slide / drift | Hold A |
 | Steer | Left stick |
 | Gear down / up | LB / RB |
-| Boost | B |
-| Next item | A |
+| Boost, launch an item | B |
+| Next item (races with items) | Left stick click |
 | Change camera view | Y |
 | Look around | Right stick |
 | Look back | Click right stick |
