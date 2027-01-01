@@ -15,6 +15,7 @@
 #order { display: none; } .racing #order { display: grid; }
 #elim { position: absolute; right: 32px; top: 304px; /* under the list of drivers */ display: grid; gap: 4px; justify-items: end; text-shadow: none; }
 #elim p { margin: 0; padding: 7px 16px 8px 13px; display: grid; background: #0d0f12d9; border-left: 6px solid var(--c); max-width: 44vw; }
+/* a driver's colour too dark for these boxes: rim.js */ #elim .rim { position: relative; border-left-color: transparent; background-clip: padding-box; padding-left: 16px; } #elim .rim::before { content: ''; position: absolute; left: -6px; top: 0; bottom: 0; width: 10px; box-sizing: border-box; background: var(--c); border: 2px solid #f4f1ea; border-radius: 10px 0 0 10px; } :is(#order, #result td) i.rim { box-shadow: 0 0 0 1.5px #f4f1ea; } #run .far.rim::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); box-shadow: 0 0 0 1.5px #f4f1ea; }
 #elim b { font: italic 900 20px/1.2 Mont; color: #f4f1ea; }
 #elim .out b { color: #ffb21a; }
 #elim span { font-size: 15px; color: #c7ccd3; }
