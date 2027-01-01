@@ -1,0 +1,1 @@
+export{n as load}from"./loading-CYvHmoKC.js";
