@@ -11,8 +11,9 @@ WASD and the arrow keys both work.
 | Steer | A / D or ← / → |
 | Slide / drift | Hold Space in a corner (locks the rear wheels) |
 | Gear down / up | Q / E |
-| Boost | Shift (left or right) |
-| Other ability | F |
+| Boost (Endless) | Shift (left or right) |
+| Use item | Shift (left or right) |
+| Item, the other way | F |
 | Next item | X |
 | Change camera view | C |
 | Look back | B |
@@ -30,8 +31,9 @@ WASD and the arrow keys both work.
 | Slide / drift | Space | End or Numpad 2 |
 | Steer | A / D | ← / → |
 | Gear down / up | Q / E | Page Down / Page Up, or Numpad 7 / 9 |
-| Boost | Left Shift | Right Shift |
-| Other ability | F | / or Numpad 0 |
+| Boost (Endless) | Left Shift | Right Shift |
+| Use item | Left Shift | Right Shift |
+| Item, the other way | F | / or Numpad 0 |
 | Next item | X | ' or Numpad . |
 | Change camera view | C | . or Numpad 1 |
 | Look back | B | , or Numpad 3 |
@@ -49,7 +51,8 @@ Button names follow the Xbox layout.
 | Slide / drift | Hold A |
 | Steer | Left stick |
 | Gear down / up | LB / RB |
-| Ability: boost, launch an item | X |
+| Boost (Endless) | X |
+| Use item (races with items) | X |
 | Next item (races with items) | B |
 | Change camera view | Y |
 | Look around | Right stick |
