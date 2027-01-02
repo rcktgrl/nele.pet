@@ -6,7 +6,7 @@
   <title>Arcade</title>
   <link rel="icon" type="image/x-icon" href="../assets/icons/favicon.ico">
   <link rel="stylesheet" href="../styles/base.css">
-  <link rel="stylesheet" href="../styles/pages.css?v=3">
+  <link rel="stylesheet" href="../styles/pages.css?v=4">
   <script type="module" src="./scripts/arcade.js?v=4" defer></script>
   <script type="module" src="./scripts/game-versions.js"></script>
   <script type="module" src="./scripts/popular.js"></script>
@@ -90,6 +90,7 @@
       </article>
     </section>
   </main>
+  <footer class="end"><a href="../pages/privacy.html">Privacy</a></footer>
 
   <dialog class="auth-card" id="account-dialog" aria-label="Arcade account">
     <section data-view="start">
@@ -108,7 +109,7 @@
       <label>Username
         <input required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.\-]+" title="Letters, numbers, dots, dashes and underscores" autocomplete="username" spellcheck="false">
       </label>
-      <p class="auth-note">3 to 24 letters, numbers, dots, dashes or underscores. Everyone can see it on the leaderboards. That is all we ask for.</p>
+      <p class="auth-note">3 to 24 letters, numbers, dots, dashes or underscores. Everyone can see it on the leaderboards. That is all we ask for. <a href="../pages/privacy.html">What we do with your data</a></p>
       <div class="auth-actions"><button type="submit" class="main">Create</button><button type="button" data-go="start">Back</button></div>
       <p class="auth-say" aria-live="polite"></p>
     </form>

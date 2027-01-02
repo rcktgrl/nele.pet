@@ -1,6 +1,6 @@
 # Arcade server (accounts, best times, maps, guestbook, online rooms)
 
-Live at https://arcade.nele.pet. It replaces Supabase step by step. **The games and the guestbook do not use it yet.**
+Live at https://arcade.nele.pet. All games and the guestbook use it. What it stores is also written down for visitors in `pages/privacy.html`: change both.
 
 ## What it stores
 Usernames, and hashes of random device keys and recovery codes. No passwords, no email addresses, no visitor IP addresses.
@@ -68,7 +68,7 @@ Limits: 32 players per room (200 in `:open`), 200 messages per second per player
 ## For the owner
 Run in `~/nele-arcade/server` with `~/.local/node/bin/node`:
 
-- `admin.js import` copies names, times, maps, tracks and pawprints from Supabase. Safe to run again; run it once more right before the games switch.
+- `admin.js delete <username>` removes an account with its times, points, maps and tracks (when a player asks for it).
 - `admin.js reset <username>` prints a new recovery code and signs that account out everywhere.
 - `admin.js old-maps <username>` gives the maps from before maps had owners to one player.
 - `admin.js unpaw <id>` removes a pawprint.

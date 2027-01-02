@@ -7,57 +7,10 @@
   <link rel="icon" type="image/x-icon" href="./assets/icons/favicon.ico">
   <link rel="preload" href="assets/railway/f/atk700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles/base.css">
-  <link rel="stylesheet" href="styles/flat.css">
+  <link rel="stylesheet" href="styles/flat.css?v=2">
+  <link rel="stylesheet" href="styles/cookies.css">
 </head>
 <body>
-  <!-- Cookie Popup -->
-  <div
-    id="cookie-popup"
-    role="dialog"
-    aria-live="polite"
-    aria-modal="true"
-    aria-labelledby="cookie-popup-title"
-    tabindex="-1"
-  >
-    <button
-      type="button"
-      id="cookie-info-button"
-      class="cookie-info-button"
-      title="What cookies do we use? 🍪 Click for the full list!"
-      aria-label="Open the list of cookies we use"
-      aria-haspopup="dialog"
-      aria-controls="cookie-info-modal"
-    >
-      What cookies?
-    </button>
-    <p id="cookie-popup-title"><strong>I like cookies :3 (we use one to remember your choice!)</strong></p>
-    <div class="cookie-popup__actions">
-      <button id="cookie-yes">yes I do</button>
-      <button id="cookie-no">no (leave page)</button>
-    </div>
-  </div>
-
-  <div
-    id="cookie-info-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="cookie-info-title"
-    aria-hidden="true"
-  >
-    <div class="cookie-info-card">
-      <h2 id="cookie-info-title">Our cookie jar 🍪</h2>
-      <p>Here&apos;s the teeny list Firefox spotted:</p>
-      <ul>
-        <li><strong>cookieConsent</strong> &ndash; our only first-party cookie. It remembers that you said yes so the blur and banner stay gone for a year.</li>
-        <li><strong>sp_t</strong> &ndash; set by the Spotify playlist iframe so the embed can keep your Spotify session happy.</li>
-        <li><strong>sp_landing</strong> &ndash; another Spotify helper that recalls which Spotify page the iframe last loaded.</li>
-        <li><strong>__cf_bm</strong> &ndash; Cloudflare&apos;s bot-fairy from Supabase, making sure the paw-print data is requested by a real pupper-lover.</li>
-      </ul>
-      <p>Firefox usually counts three right away because our <code>cookieConsent</code> cookie only appears after you press “yes”.</p>
-      <button type="button" class="cookie-info-close" id="cookie-info-close">Close cookie peek</button>
-    </div>
-  </div>
-
   <!-- KSP Mod Download Modal -->
   <div
     id="ksp-modal"
@@ -70,7 +23,7 @@
       <h2 id="ksp-modal-title">🚀 Download KSP Server Mods</h2>
       <p>Download the modpack required to join our KSP server?</p>
       <p>This will download <strong>GameData.zip</strong>, which you will unpack into your KSP <strong>GameData</strong> folder. You will need to take the mods inside the unpacked GameData folder and put them into your existing KSP GameData folder. This mod pack includes all the exact mods the server enforces (<strong>MechJeb2</strong> + <strong>Kerbal Engineer Redux</strong>).</p>
-      <p class="ksp-modal__note">Note: Making History and Breaking Ground DLC are included too. </p>
+      <p class="ksp-modal__note">The Making History and Breaking Ground DLCs are not in it. If you own them, keep yours.</p>
       <div class="ksp-modal__actions">
         <button type="button" id="ksp-modal-download">Download</button>
         <button type="button" id="ksp-modal-cancel">Cancel</button>
@@ -181,11 +134,12 @@
       <div>
         <h2>Playlist Vibes</h2>
         <iframe title="Our Spotify playlist"
-          src="https://open.spotify.com/embed/playlist/2wjQcW9o0hHiWqchz5XuzF?utm_source=generator&theme=0"
+          data-src="https://open.spotify.com/embed/playlist/2wjQcW9o0hHiWqchz5XuzF?utm_source=generator&theme=0"
           width="100%" height="420" frameborder="0" allowfullscreen
           allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
           loading="lazy">
         </iframe>
+        <p class="cookies-off">The playlist is off because you said no to cookies. <button type="button" data-ask-cookies>Ask me again</button></p>
       </div>
     </section>
   </main>
@@ -201,17 +155,16 @@
         <div id="volume-label">Volume: Bark</div>
       </div>
     </div>
-    <button
-      type="button"
-      id="cookie-bear-button"
-      title="Removes: cookieConsent (our remember-me cookie). Spotify & Cloudflare cookies stay snuggled on their own sites."
-    >
-      <img src="https://placebear.com/600/300" alt="" width="600" height="300" loading="lazy" />
-      Ask the bear to remove our cookie
-    </button>
+    <div class="bear">
+      <button type="button" id="cookie-bear-button" data-ask-cookies>
+        <img data-src="https://placebear.com/600/300" alt="" width="600" height="300">
+        Ask the bear to forget your cookie answer
+      </button>
+      <p><a href="pages/privacy.html">Privacy: what we do with your data</a></p>
+    </div>
   </footer>
 
   <!-- JavaScript -->
-  <script type="module" src="scripts/index.js?v=3"></script>
+  <script type="module" src="scripts/index.js?v=4"></script>
 </body>
 </html>

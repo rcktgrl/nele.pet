@@ -194,17 +194,17 @@ export function openData(db) {
     },
 
     // For admin.js
+    // Times, points and keys go with the account by themselves; maps would stay behind without an owner.
+    removePlayer(userId) {
+      q('delete from maps where user_id = ?').run(userId);
+      q('delete from users where id = ?').run(userId);
+    },
     removePawprint: (id) => q('delete from pawprints where id = ?').run(id).changes > 0,
     giveOldMaps: (userId) => q('update maps set user_id = ? where user_id is null').run(userId).changes,
     importShared(kind, id, map, updatedAt) {
       return q(`insert into maps (kind, id, name, data, updated_at) values (?, ?, ?, ?, ?)
         on conflict (id) do update set name = excluded.name, data = excluded.data, updated_at = excluded.updated_at
         where excluded.updated_at > maps.updated_at and maps.user_id is null`).run(kind, id, text(map.name, 60), JSON.stringify(map), new Date(updatedAt).toISOString()).changes;
-    },
-    // Old guestbook times carry no zone; they are UTC.
-    importPawprint(id, message, createdAt) {
-      const at = new Date(/(Z|[+-]\d\d:?\d\d)$/.test(createdAt) ? createdAt : `${createdAt}Z`).toISOString();
-      return q('insert or ignore into pawprints (id, message, created_at) values (?, ?, ?)').run(id, message, at).changes;
     },
   };
   return api;

@@ -11,7 +11,7 @@
  */
 
 import { initAudioControls }    from './audio-controls.js';
-import { initCookieConsent }    from './cookie-consent.js';
+import { initCookieConsent }    from './cookie-consent.js?v=2';
 import { initHeroSlider }       from './hero-slider.js';
 import { initPawprints }        from './pawprints.js';
 import { initOcsGallerySlider } from './ocs-gallery-slider.js?v=3';
@@ -55,19 +55,10 @@ const serverStatusCleanup = initServerStatus({
 
 // ---------------------------------------------------------------------------
 // Cookie consent
-// Shows the consent popup on first visit and manages the stored preference.
+// Asks on the first visit. Spotify and the bear picture only load after a yes.
 // ---------------------------------------------------------------------------
 
-const cookieCleanup = initCookieConsent({
-  popup:          document.getElementById('cookie-popup'),
-  acceptButton:   document.getElementById('cookie-yes'),
-  rejectButton:   document.getElementById('cookie-no'),
-  infoButton:     document.getElementById('cookie-info-button'),
-  infoModal:      document.getElementById('cookie-info-modal'),
-  infoCloseButton: document.getElementById('cookie-info-close'),
-  bearButton:     document.getElementById('cookie-bear-button'),
-  body:           document.body,
-});
+initCookieConsent();
 
 // ---------------------------------------------------------------------------
 // Audio controls
@@ -84,7 +75,7 @@ const audioCleanup = initAudioControls({
 
 // ---------------------------------------------------------------------------
 // Paw prints guestbook
-// Panel where visitors can leave a short message stored in Supabase.
+// Panel where visitors can leave a short message stored on the arcade server.
 // ---------------------------------------------------------------------------
 
 const pawprintsCleanup = initPawprints({
@@ -106,7 +97,6 @@ const pawprintsCleanup = initPawprints({
 
 window.addEventListener('beforeunload', () => {
   heroCleanup?.();
-  cookieCleanup?.();
   audioCleanup?.();
   pawprintsCleanup?.();
   ocsGalleryCleanup?.();
