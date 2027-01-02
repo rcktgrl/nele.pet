@@ -1,0 +1,24 @@
+/* The page for private videos, on top of base.css. */
+body { min-height: 100vh; min-height: 100dvh; display: grid; align-items: center; }
+main { width: 100%; padding: clamp(20px, 3vw, 44px) var(--side); }
+[hidden] { display: none !important; }
+
+form { max-width: 620px; margin: auto; }
+form h1 { font-size: clamp(44px, 6vw, 84px); }
+form label { display: block; margin: 18px 0 22px; font-size: 20px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+.row input { flex: 1 1 15em; min-width: 0; padding: 13px 16px; border: 2px solid var(--violet); border-radius: 8px; background: #12072a; letter-spacing: .04em; }
+.row input::placeholder { color: #a994cf; }
+#wrong, #trouble { min-height: 1.55em; margin-top: 14px; color: var(--pink); }
+
+#show { max-width: calc((100dvh - 250px) * 16 / 9); min-width: min(100%, 320px); margin: auto; }
+#show h1 { margin-bottom: 20px; font-size: clamp(30px, 3.6vw, 52px); }
+video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: #000; }
+#trouble:empty { display: none; }
+.picks { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 20px; }
+.pick { display: flex; padding: 4px; border-radius: 10px; background: var(--plum); }
+.pick button { padding: 9px 18px; border: 0; border-radius: 7px; background: none; font-weight: 700; }
+.pick button:hover { background: var(--violet); }
+.pick button[aria-pressed="true"] { background: var(--mist); color: var(--plum); }
+.picks .link-button { margin-left: auto; }
+@media (max-width: 600px) { .picks .link-button { margin-left: 0; } }
