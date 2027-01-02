@@ -2,7 +2,7 @@
 // Nothing is stored, and players never see each other's address.
 //
 // wss://<host>/api/rooms/<room>?key=<player's random id>&secret=<only this player knows it>
-//   player -> server   {e, p}  message for everyone else      {t}  my entry in the player list (null: none)
+//   player -> server   {e, p}  message for everyone else, with o: [keys] only for those      {t}  my entry in the player list (null: none)
 //   server -> player   {e, p}  message from someone           {s}  the whole list, on joining   {k, m}  one entry changed (m null: left)
 import { WebSocketServer } from 'ws';
 
@@ -14,10 +14,10 @@ export function attachRooms(server, { origins, maxPlayers = 32, maxLooking = 200
   const rooms = new Map(); // room name -> Map(key -> socket)
   const perAddress = new Map();
 
-  function tell(room, message, except) {
+  function tell(room, message, except, only) {
     const text = JSON.stringify(message);
-    for (const s of room.values()) {
-      if (s === except || s.readyState !== s.OPEN) continue;
+    for (const [key, s] of room) {
+      if (s === except || only && !only.includes(key) || s.readyState !== s.OPEN) continue;
       if (s.bufferedAmount > 2000000) s.terminate(); // hopelessly behind
       else s.send(text);
     }
@@ -48,7 +48,7 @@ export function attachRooms(server, { origins, maxPlayers = 32, maxLooking = 200
       if (budget < 0) return ws.close(4008, 'too many messages');
       let m;
       try { m = JSON.parse(raw); } catch { return ws.close(4000, 'not JSON'); }
-      if (typeof m?.e === 'string') tell(room, { e: m.e, p: m.p }, ws);
+      if (typeof m?.e === 'string') tell(room, { e: m.e, p: m.p }, ws, Array.isArray(m.o) ? m.o.slice(0, maxPlayers) : null);
       else if (m && 't' in m) {
         if (JSON.stringify(m.t).length > 16384) return ws.close(4000, 'entry too big');
         ws.entry = m.t;

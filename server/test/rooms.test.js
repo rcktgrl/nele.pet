@@ -53,6 +53,19 @@ test('players see each other, messages reach only the others in the same room, l
   stop();
 });
 
+test('a message for some players reaches only them', async () => {
+  const { rooms, stop } = await start();
+  const [a, b, c, d] = await Promise.all(['a', 'b', 'c', 'd'].map((id) => join(rooms, 'x:1', id)));
+  await until(() => a.here() === 'a,b,c,d', 'list');
+  a.ch.send({ event: 'move', payload: 1, to: ['c'] });
+  a.ch.send({ event: 'move', payload: 2, to: ['b', 'c', 'nobody'] });
+  a.ch.send({ event: 'move', payload: 3, to: [] });
+  a.ch.send({ event: 'move', payload: 4 });
+  await until(() => [b, c, d].every((p) => p.got.includes(4)), 'messages');
+  assert.deepEqual([b.got, c.got, d.got, a.got], [[2, 4], [1, 2, 4], [4], []]);
+  stop();
+});
+
 test('a dropped connection comes back by itself', async () => {
   const { rooms, stop } = await start();
   const [a, b] = [await join(rooms, 'x:1', 'a'), await join(rooms, 'x:1', 'b')];

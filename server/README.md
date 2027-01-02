@@ -63,6 +63,8 @@ Games: `turborace` and `redmesa` keep one time per track, `reborn` one per track
 
 A room named `<game>:open` is a game's list of open rooms: hosts put their room in the player list, everyone else just looks.
 
+`channel.send({ event, payload, to: [keys] })` reaches only those players; without `to` it goes to everyone else.
+
 Limits: 32 players per room (200 in `:open`), 200 messages per second per player, 512 KB per message.
 
 ## For the owner

@@ -6,6 +6,7 @@
  *   channel(name, { config: { presence: { key } } }), .on('broadcast' | 'presence', { event }, cb),
  *   .subscribe(cb), .send({ type: 'broadcast', event, payload }), .track(entry), .untrack(),
  *   .presenceState(), .unsubscribe(), and rooms.removeChannel(channel).
+ * New: .send({ event, payload, to: [keys] }) reaches only those players.
  * Your own messages do not come back to you. A lost connection is picked up again by itself.
  */
 const FIRST_TRY_MS = 10000;
@@ -88,8 +89,8 @@ class Channel {
     return true;
   }
 
-  async send({ event, payload }) {
-    return this.push({ e: event, p: payload }) ? 'ok' : 'error';
+  async send({ event, payload, to }) {
+    return this.push({ e: event, p: payload, o: to }) ? 'ok' : 'error';
   }
 
   async track(entry) {
