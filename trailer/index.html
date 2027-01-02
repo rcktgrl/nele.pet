@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>Private video | nele.pet</title>
+  <link rel="icon" type="image/x-icon" href="../assets/icons/favicon.ico">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="trailer.css">
+</head>
+<body>
+  <main>
+    <form id="ask" hidden>
+      <h1>Got a code?</h1>
+      <label for="code">This video is only for people who were sent one.</label>
+      <div class="row">
+        <input id="code" name="code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="xxxx-xxxx-xxxx-xxxx" aria-describedby="wrong" required>
+        <button class="link-button" id="go">Watch</button>
+      </div>
+      <p id="wrong" role="alert"></p>
+    </form>
+    <section id="show" hidden>
+      <h1 id="title"></h1>
+      <video id="video" controls playsinline preload="metadata"></video>
+      <p id="trouble" role="alert"></p>
+      <div class="picks">
+        <div class="pick" id="films" role="group" aria-label="Version"></div>
+        <div class="pick" id="sizes" role="group" aria-label="Quality"></div>
+        <a class="link-button" id="save" download>Download</a>
+      </div>
+    </section>
+    <noscript><p>This page needs JavaScript to check the code.</p></noscript>
+  </main>
+  <script type="module" src="trailer.js"></script>
+</body>
+</html>
