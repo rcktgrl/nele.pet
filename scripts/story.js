@@ -8,9 +8,13 @@
  * (for example when sharing is set to private). The script detects that case
  * and shows a helpful message alongside backup links to the document.
  *
+ * Google sees the visitor's IP address when it is asked, so that only happens after a yes in the cookie popup.
+ *
  * If the fetch succeeds, the backup links stay hidden. If anything fails,
  * they become visible so the visitor can still reach the content.
  */
+
+import { initCookieConsent } from './cookie-consent.js?v=2';
 
 /** The container where story paragraphs will be injected. */
 const storyContent = document.getElementById('story-content');
@@ -201,8 +205,16 @@ if (storyContent) {
   // Initialisation
   // ---------------------------------------------------------------------------
 
-  // Show a friendly loading message while the fetch is in flight.
-  storyContent.innerHTML = '<p>Gathering the story magic…</p>';
-  setBackupVisibility(false);
-  fetchStory();
+  initCookieConsent({
+    onYes() {
+      storyContent.innerHTML = '<p>Gathering the story magic…</p>';
+      setBackupVisibility(false);
+      fetchStory();
+    },
+    onNo() {
+      storyContent.innerHTML = '<p>The story lives on Google Docs, and you said no to loading it here. You can open it there, or change your answer.</p>';
+      setBackupVisibility(true);
+      document.getElementById('story-ask').hidden = false;
+    },
+  });
 }

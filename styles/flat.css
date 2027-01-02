@@ -109,37 +109,16 @@ footer p a { color: #fff; }
 #paw-prints .textbox:first-child { border: 0; }
 #paw-close { display: block; margin-left: auto; padding: 8px 14px; border: 0; border-radius: 8px; background: var(--lilac); font-weight: 700; }
 
-/* ---- cookies and the mods window ---- */
-#cookie-popup {
-  position: fixed;
-  z-index: 30;
-  left: 50%;
-  bottom: max(20px, env(safe-area-inset-bottom));
-  width: min(560px, calc(100vw - 32px));
-  padding: 24px 26px;
-  border-radius: 14px;
-  background: var(--mist);
-  color: var(--ink);
-  box-shadow: 0 20px 70px rgba(12, 4, 30, .6);
-  transform: translateX(-50%);
-  outline: 0;
-}
-#cookie-popup.hidden { display: none; }
-#cookie-popup-title { font-size: 21px; line-height: 1.35; }
-.cookie-popup__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.cookie-popup__actions button, .cookie-info-close, .ksp-modal__actions button {
-  padding: 13px 20px; border: 0; border-radius: 8px; background: var(--lilac); color: var(--ink); font-weight: 700; line-height: 1.2;
-}
-#cookie-yes, .cookie-info-close, #ksp-modal-download { order: -1; background: var(--plum); color: #fff; }
-.cookie-info-button { float: right; margin: 2px 0 8px 16px; padding: 0; border: 0; background: none; color: var(--plum); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
-body.blur > :is(header, main, footer, #paw-panel) { filter: blur(5px); pointer-events: none; user-select: none; }
-
-#cookie-info-modal, #ksp-modal { position: fixed; z-index: 40; inset: 0; display: none; padding: 16px; overflow: auto; background: rgba(18, 7, 40, .78); }
-#cookie-info-modal.open, #ksp-modal.open { display: grid; place-items: center; }
-.cookie-info-card, .ksp-modal-card { width: min(600px, 100%); padding: 28px; border-radius: 14px; background: var(--mist); color: var(--ink); }
-.cookie-info-card h2, .ksp-modal-card h2 { font-size: 30px; }
-.cookie-info-card p, .ksp-modal-card p { margin: 14px 0; }
-.cookie-info-card li { margin: 10px 0; }
+/* ---- the mods window ---- */
+.ksp-modal__actions button { padding: 13px 20px; border: 0; border-radius: 8px; background: var(--lilac); color: var(--ink); font-weight: 700; line-height: 1.2; }
+#ksp-modal-download { order: -1; background: var(--plum); color: #fff; }
+#ksp-modal { position: fixed; z-index: 40; inset: 0; display: none; padding: 16px; overflow: auto; background: rgba(18, 7, 40, .78); }
+#ksp-modal.open { display: grid; place-items: center; }
+.ksp-modal-card { width: min(600px, 100%); padding: 28px; border-radius: 14px; background: var(--mist); color: var(--ink); }
+.ksp-modal-card h2 { font-size: 30px; }
+.ksp-modal-card p { margin: 14px 0; }
+.pair .cookies-off { margin-top: 24px; }
+.cookies-off button { padding: 0; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .ksp-modal__actions { display: flex; gap: 8px; margin-top: 20px; }
 
 @media (max-width: 860px) {

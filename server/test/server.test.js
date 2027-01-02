@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { createApp } from '../app.js';
 import { openStore } from '../db.js';
 import { openData } from '../data.js';
-import { importOld } from '../import.js';
 
 async function start() {
   const store = openStore(':memory:');
@@ -131,22 +130,18 @@ test('the guestbook takes pawprints and can lose one', async () => {
   stop();
 });
 
-test('importing twice adds nothing twice and keeps players without a profile', async () => {
-  const { store, data, stop } = await start();
-  const tables = {
-    arcade_names: [{ id: 'o1', username: 'Nele' }],
-    turborace_leaderboard: [
-      { user_id: 'o1', username: 'Nele', track_id: '3:x', time_ms: 90000, car_name: 'Viper GT', car_hex: '#ffffff', ghost_data: { frames: [] }, created_at: '2026-03-18T00:38:15+00:00' },
-      { user_id: 'o2', username: 'Kikami', track_id: '3:x', time_ms: 95000, created_at: '2026-03-18T00:38:15+00:00' }],
-    reborn_laps: [], drive_custom_maps: [{ map_id: 'm', map_data: { id: 'm', name: 'M' }, updated_at: '2026-06-12T16:42:22+00:00' }],
-    turborace_custom_tracks: [{ track_id: 't', track_data: { id: 't', name: 'T', wp: [] }, updated_at: '2026-06-12T16:42:22+00:00' }],
-    pawprints: [{ id: 'p', message: 'a: b', created_at: '2025-05-12T12:00:00' }],
-  };
-  const read = async (t) => tables[t];
-  assert.deepEqual(await importOld(store, data, read), { names: 2, times: 2, maps: 1, tracks: 1, pawprints: 1, skipped: [] });
-  assert.deepEqual(await importOld(store, data, read), { names: 0, times: 0, maps: 0, tracks: 0, pawprints: 0, skipped: [] });
-  assert.deepEqual(data.scores('turborace', '3:x').map((s) => s.username), ['Nele', 'Kikami']);
-  assert.equal(data.pawprints()[0].created_at, '2025-05-12T12:00:00.000Z');
+test('deleting a player takes everything of theirs along, and nothing else', async () => {
+  const { store, data, call, stop } = await start();
+  const a = await call('POST', '/api/register', { username: 'Nele' });
+  const b = await call('POST', '/api/register', { username: 'Skully' });
+  for (const [who, id] of [[a, 'm-a'], [b, 'm-b']]) {
+    await call('POST', '/api/scores/turborace/3:x', { timeMs: 90000, car: 'Viper GT' }, who.key);
+    assert.equal((await call('PUT', `/api/maps/${id}`, { id, name: 'Hills', nodes: [], roads: [] }, who.key)).status, 200);
+  }
+  data.removePlayer(store.byName('Nele').id);
+  assert.equal((await call('GET', '/api/me', undefined, a.key)).status, 401);
+  assert.deepEqual(data.scores('turborace', '3:x').map((s) => s.username), ['Skully']);
+  assert.deepEqual((await call('GET', '/api/maps')).maps.map((m) => m.author), ['Skully']);
   stop();
 });
 

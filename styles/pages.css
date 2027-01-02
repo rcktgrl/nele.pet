@@ -19,6 +19,13 @@ a { color: var(--pink); }
 .sheet section p + p { margin-top: 1em; }
 .sheet .link-button { display: block; width: max-content; max-width: 100%; margin: 24px auto 0; background: var(--plum); color: #fff; }
 
+/* ---- privacy, on the story's sheet ---- */
+.sheet--plain section { white-space: normal; font-size: 18px; }
+.sheet--plain h2 { margin-top: 1.6em; font-size: 28px; }
+.sheet--plain h2:first-child { margin-top: 0; }
+.sheet--plain h2 + p { margin-top: .5em; }
+.sheet--plain a { color: var(--plum); font-weight: 700; }
+
 /* ---- gallery ---- */
 .wall { display: flex; flex-wrap: wrap; gap: 28px 20px; padding: clamp(28px, 4vw, 60px) var(--side) clamp(52px, 7vw, 104px); }
 .wall::after { content: ""; flex: 9 1 0; }
