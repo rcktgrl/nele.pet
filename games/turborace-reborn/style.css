@@ -202,3 +202,18 @@ ol.weeks { list-style: none; margin: 0; padding: 0; } ol.weeks li { display: gri
 body.sizing #hud { display: block !important; } body.sizing #panes { visibility: visible !important; } body.sizing #veil.ready.setting { background: none; } body.sizing #set, body.sizing #set .rows { background: none; } body.sizing #set * { visibility: hidden; } body.sizing #set .slide:has(#set-hud), body.sizing #set .slide:has(#set-hud) * { visibility: visible; } body.sizing #set .slide:has(#set-hud) { background: #0d0f12d9; border-radius: 12px; padding: 10px 14px; }
 #where .switch { padding: 12px 20px; font: 700 16px/1 Mont; } #where .switch:disabled { opacity: .55; cursor: default; }
 #veil:not(.ready) > :not(h1, #load, #bar) { display: none !important; } /* loading: the title, the step and the bar, nothing to press */
+/* The set-up (the user, 2 Jan 2027): no drop-downs for a handful of options; the racing number big beside the cars. */
+#plan:not([hidden]) { display: flex; flex-wrap: wrap; gap: 10px 22px; max-width: 760px; } #plan > div { display: grid; gap: 5px; align-content: start; } #plan > [hidden] { display: none; }
+#where { gap: 8px; } #where [hidden] { display: none; }
+#garage { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; } #number { display: grid; justify-items: center; gap: 8px; margin-top: 14px; } #number[hidden] { display: none; } #number > span { font-size: 13px; color: #b4bac2; } #number > div { display: flex; align-items: center; gap: 8px; }
+#number select { appearance: none; box-sizing: border-box; width: 112px; height: 112px; border: 6px solid #111; border-radius: 50%; box-shadow: 0 0 0 5px #f7f5ee; margin: 5px; padding: 0; background: #f7f5ee; color: #111; font: italic 900 52px/1 Mont; text-align: center; text-align-last: center; cursor: pointer; } #number option { font: 700 16px Mont; }
+#number button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #1b1f25; color: #f4f1ea; font: 700 24px/1 Mont; cursor: pointer; } #number button:hover { background: #2a3038; } #number :is(button, select):focus-visible { outline: 3px solid #ffb21a; outline-offset: 3px; }
+#side .choice { margin: 4px 0 12px; }
+#ed .form { grid-template-columns: repeat(2, max-content minmax(0, 1fr)); } #mag .choice { --in: #fffaf0; --on: var(--ink); --off: var(--ink); border: 2px solid var(--ink); }
+@media (max-width: 900px) { #ed .form { grid-template-columns: max-content minmax(0, 1fr); } } @media (max-width: 700px) { #garage { display: block; } }
+/* The credits stand in the main menu only, in the corner at the bottom left (the user, 2 Jan 2027) */
+#veil > small { display: none; } #veil.home:not(.setting) > small { display: block; position: fixed; left: 16px; bottom: 12px; margin: 0; max-width: min(560px, 50vw); font-size: 11px; line-height: 1.35; }
+@media (max-width: 1000px), (max-height: 760px) { #veil.home:not(.setting) > small { position: static; margin-top: 18px; max-width: 98ch; } }
+/* Detailed stats: a switch beside the classes (the user, 2 Jan 2027) */
+#classbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 22px; } #classes { margin-top: 0; } #garage > #cars { margin-top: 14px; }
+#more { display: flex; align-items: center; gap: 10px; margin: 0; } #more[hidden] { display: none; } #more::before { display: none; } #more i { width: 34px; height: 20px; border-radius: 99px; background: #0005; position: relative; flex: none; } #more i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #f4f1ea; transition: left .12s; } #more[aria-pressed=true] i { background: #3ecf6b; } #more[aria-pressed=true] i::after { left: 17px; }
